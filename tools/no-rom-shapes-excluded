@@ -1,0 +1,80 @@
+# Exclusion list for tools/check-no-rom.sh --shapes (default mode).
+#
+# Each line names a specific MATCHING LINE whose content is ALREADY KNOWN and
+# REVIEWED as ROM-derived, and is being held back of the private commit gate
+# until its line is scrubbed (the curation verdicts in docs/RELEASE-CURATION.md).
+# Nothing here claims a file is clean or publishable, and an entry never
+# suppresses future content: a NEW dump line in the same file is still reported
+# or (in --strict) failed.
+#
+# Rules:
+#   - Entries name lines, never line numbers as the only identity: adding an
+#     entry to the file removes the report for that line only.
+#   - No entry may point at a ROM image or a ram_routine body; those are already
+#     FAILed by the ROM-image pass and cannot be suppressed here.
+#   - Publication assembly NEVER consults this file: --strict scans all tracked
+#     prose and ignores it. An entry here cannot hide a dump from the release.
+#   - Removing an entry is a curation act: fix the line (or exclude the file from
+#     publication) rather than re-add it. A file listed here must not be copied
+#     into the public tree while any entry points at it.
+#
+# Scope note: the shape pass only reads files in the prose directories (docs/,
+# derived-stage/, derived/) plus anything named here. Prose dumps only occur
+# there; see the header of tools/rom-shape-scan.py.
+#
+# 12 files / 41 lines, regenerated at assembly time after scrubbing; entries
+# were verified against the shape rule on 2026-12-13.
+
+# --- Publication manifest / curation records -------------------------------
+# A record of exclusions quoting the excluded dump text so a reader can see what
+# was removed. Verdict: publish after excising both the quote and the dump it
+# cites (docs/RELEASE-CURATION.md:144-155); the line stays here until that lands.
+docs/RELEASE-CURATION.md:148
+
+# --- ROM-hack byte comparisons ---------------------------------------------
+# vanilla-vs-hack body/head dumps and bank byte-table rows. Verdict per
+# docs/RELEASE-CURATION.md: scrub.
+docs/research/58-romhack-scope.md:53
+docs/research/61-romhack-analysis-bootstrap.md:294
+docs/research/61-romhack-analysis-bootstrap.md:295
+docs/research/61-romhack-analysis-bootstrap.md:297
+docs/research/61-romhack-analysis-bootstrap.md:298
+docs/research/61-romhack-analysis-bootstrap.md:307
+docs/research/61-romhack-analysis-bootstrap.md:308
+docs/research/62-romhack-abi-rung.md:232
+docs/research/62-romhack-abi-rung.md:233
+docs/research/62-romhack-abi-rung.md:238
+docs/research/62-romhack-abi-rung.md:239
+docs/research/80-mirror-policy.md:328
+docs/research/80-mirror-policy.md:329
+docs/research/80-mirror-policy.md:330
+docs/research/83-handoff-width.md:395
+docs/research/83-handoff-width.md:396
+docs/research/83-handoff-width.md:397
+docs/research/83-handoff-width.md:398
+docs/research/83-handoff-width.md:399
+docs/research/86-carry-resume-pc.md:441
+docs/research/86-carry-resume-pc.md:454
+docs/research/91-domacastle-not-the-width-class.md:148
+docs/research/95-f1642-width-split.md:188
+docs/research/95-f1642-width-split.md:453
+
+# --- RAM-window captures (WRAM contents, still guest bytes) ----------------
+docs/research/81-wram-capture.md:374
+docs/research/81-wram-capture.md:375
+docs/research/81-wram-capture.md:376
+docs/research/81-wram-capture.md:377
+docs/research/81-wram-capture.md:378
+docs/research/90-frame-half.md:1234
+docs/research/90-frame-half.md:1235
+docs/research/90-frame-half.md:1236
+docs/research/91-domacastle-not-the-width-class.md:291
+docs/research/91-domacastle-not-the-width-class.md:292
+docs/research/91-domacastle-not-the-width-class.md:293
+docs/research/91-domacastle-not-the-width-class.md:487
+docs/research/95-f1642-width-split.md:151
+docs/research/95-f1642-width-split.md:426
+
+# --- Status notes quoting opcode class / frame tables ----------------------
+docs/status/2026-12-12-a22-conformance-corpus-parked.md:34
+docs/status/2026-12-12-a22-conformance-corpus-parked.md:54

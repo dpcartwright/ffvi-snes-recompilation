@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Release (port/)",
+      "description": "Optimised build in ./build; equivalent to: cmake -S port -B build -DCMAKE_BUILD_TYPE=Release -DSDL_X11_XSCRNSAVER=OFF -DSDL_X11_XTEST=OFF",
+      "binaryDir": "${sourceDir}/../build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SDL_X11_XSCRNSAVER": "FALSE",
+        "SDL_X11_XTEST": "FALSE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+# Fork main 028049fa (2026-12-05): upstream f970cbf + the FF6 work merged via MRs !1, !3, !13 (resume
+# entry widths), !14 (DMA from the instruction start), !15 (raster write counters), !16 (paced MVN/MVP), !17 (APU-port
+# stores interpreted), !18 (beam events at instruction boundaries; resume skips poll laps), !19 (compiled NMI
+# handlers reached by a jump), !20 (compiled code goes on after a handback), !21 (live widths checked after PLP),
+# !24 (bridge: resume a compiled frame whose record was spent), !25 (SNESRECOMP_COSIM_SOCK_TIMEOUT — the
+# hardcoded 5 s recv bound killed stride-200 checkpoints) and !26 (co-sim mid-movie entry: --a-load-state/
+# --b-load-state, ruler-stitched comparison, first-mismatch subsystem capture, entry-ruler equality assertion),
+# + the other project's !2 (v13 DSP region),
+# !5/!6 (test harness), !7/!8/!10/!12 (CI) and !9 (rollback bound, needs .state_extra_bound in
+# game_rtl.c). Pinned by SHA, never by branch name: fetch-sources checks out the ref as given, and a
+# branch name resolves to whatever the local clone last saw (fleet decision 2026-12-03).
+# Re-pinned 2026-12-06 to e75c6d7a: + !27 (interpreter write watchpoint, SNESRECOMP_WATCH/…_LOG/…_MAX),
+# !28 (ram-mask absorption ledger in tools/snes_cosim.py) and !29 (interp_watch.c added to the
+# runner/runner.cmake and cosim/CMakeLists.txt source lists — without it a stock build of 8f8bf2a fails
+# to link, since interp816.c references the module five times).
+# PROVENANCE WARNING, found 2026-12-05: before this re-pin the file said 3dbf8bd2 while the vendored
+# checkout sat on 0f5707af (the unmerged !25 branch commit). So the binaries in build/port-build-cosim and
+# build/port-lle tonight were built against a fork state the pin did not describe. Any verdict attributed to
+# "the pinned fork" before this commit is unverified on that axis; re-check a binary's fork provenance with
+# `git -C external/snesrecomp rev-parse HEAD` before trusting an old co-sim result.
+# Re-pinned 2026-12-06 (second time) to d8599fb8: + !30 (interp_watch: the instrument stopped perturbing
+# the guest — the old value is read only for a store that matches a watched WRAM byte — the frame stamp is
+# published by the host instead of being declared and never written, and the record's PC is documented and
+# asserted as the storing opcode's own address; T10 (counting-bus, no specular read) and T11 (PC = the
+# store's own opcode) added, the flat-bus ROM-vs-WRAM assertion deleted as unfalsifiable). CI tests:c +
+# tests:python, both green.
+# Re-pinned 2026-12-06 (third time) to e4239cf5: + !31 (interp_watch: a contiguous-band WRAM write watch
+# beside the 8-slot exact table — one [base, base+size) window, an atomic arm that keeps the previous
+# window when base+size crosses the WRAM cap, a band hit WRAM-scoped and consuming no slot, T12 added with
+# T10/T11 kept; suite 82/82). Rebased exactly on d8599fb8 (merge-base verified), merged as MR !31.
+# Re-pinned 2026-12-09 to 00a70f41: + !37 (JSR/JMP (abs,X) index dispatch reads its table entry on every
+# execution instead of only in the miss arm — compiled sites were 12 master clocks short per call). On
+# e4239cf5 (ancestor verified), CI tests:c + tests:python green. Gates: 885k `of` 40,302,065,620 unchanged
+# on x86 and arm64 (share 1.5657 % → 1.4884 %), corpus −1.40 % interpreted cycles with 0 regressions, co-sim
+# vs all-LLE stride-100 and New Game 6,370 both GATE PASS. docs/status/2026-12-09-the-of-drift-is-an-emitter-undercharge.md.
+# Re-pinned 2026-12-09 to cc3e809a: + !38, a cherry-pick of 58ae3b3e (emitter sweeps stale output the previous
+# generation recorded; cache format 5 -> 6) onto main. The FF3 web build pinned 58ae3b3e off c5b1c787, so this
+# gives the web and this repo one framework revision. Program unchanged: c8 manifest_digest 5e10a1fb… identical,
+# only .snesrecomp-cache.json and module_v2.c build_digest differ; fork suite failure set identical to main.
+# Re-pinned 2026-12-10 to 2dcb4919: + !39 (analyzer reads each ram_routine blob in the cart's own mapping,
+# HiROM included, and keeps a function in LLE when control leaves its snapshot). Tree identical to 3515c8d7,
+# CI green. Program c9pc -> c9pcr2 (manifest 560760f8…): 885k `of` every segment equal to c9pc, share
+# 0.6793 % -> 0.6744 %, x86 = arm64; corpus -7.68 % interpreted cycles, 0 regressions; co-sim stride-100 and
+# New Game 6,370 GATE PASS. docs/status/2026-12-10-c9pc-ptrcall-tables-and-the-wram-analyzer.md.
+# Re-pinned 2026-12-10 to ad3fca41: + !40 (an unresolvable goto with a static target tails into the
+# interpreter instead of returning to the caller; an undecodable successor is an lle_exact tail demand, not
+# lle_only). Tree identical to 556cfc79, CI green. Program c9pcr2 -> c9pcr3 (manifest 836c666d…): no
+# `cpu_unresolved_abandon_balanced` site left (16 before: 8 WRAM, 8 at the NMI stub's JML $001500); 885k
+# every segment's `of` equal, share 0.6744 % -> 0.6743 %, x86 = arm64; corpus -0.27 %, 0 regressions, `of`
+# equal to c9pc on all 55; co-sim stride-100 and New Game 6,370 GATE PASS.
+# Re-pinned 2026-12-10 to 3a93739d: + !41 (compiled resume may enter a declared idle poll's lap; the veto was
+# redundant with the boundary beam sync landed beside it in 30195ead) and !42 (a suspended frame inside WRAM
+# code resumes compiled while every snapshot covering its PC still hash-matches). Runtime-only: program c9pcr4
+# unchanged (manifest 8759f230…). 885k every segment's `of` equal, share 0.6741 % -> 0.5428 %, x86 = arm64;
+# corpus 55/55 `of` equal, 0 regressions, interpreted cycles -17.7 % then -13.05 %; co-sim stride-100 and New
+# Game 6,370 GATE PASS for each change; hour TAS frame clocks identical with and without the veto.
+# docs/status/2026-12-10-the-poll-lap-resume-veto-was-redundant.md.
+# Re-pinned 2026-12-10 to 30a69861: + !43 (the analyzer packs ram_routine blobs instead of one $8000 slot each,
+# which held a 3 MiB HiROM to 32; a tail transfer that unwinds to the owning interpreter is recorded, so a
+# capture names and snapshots it; the capture's WRAM table holds 512, not 64). Program c9pcr4 -> c9pk1
+# (manifest 85fb8c65…, 98 ram_routine bodies, was 32): 885k every segment's `of` equal, share 0.5428 % ->
+# 0.5330 %, x86 = arm64; corpus 55/55 `of` equal, 0 regressions, -15.12 %; co-sim stride-100 and New Game
+# 6,370 GATE PASS. docs/status/2026-12-10-wram-routines-past-32.md.
+# Re-pinned 2026-12-10 to f76722af: + !44 (a host interrupt run lands a jump at the handler's own level in
+# compiled code, an IRQ's as well as an NMI's; FF III's field IRQ reaches $C0:0262 only by $00:FF14 -> JML
+# $001504 -> JML). Program c9pk1 -> c9pk2 (manifest d7707a9b…: the field NMI $C0:0182 and IRQ $C0:0262
+# handlers are symbols.toml roots, so their bodies are emitted at all): 885k every segment's `of` equal,
+# share 0.5330 % -> 0.3098 %, x86 = arm64; corpus 55/55 `of` equal, 0 regressions, -34.78 %; co-sim
+# stride-100 and New Game 6,370 GATE PASS, transients as baseline. docs/status/2026-12-10-field-interrupt-handlers-compile.md.
+# Re-pinned 2026-12-10 to 2d067c76: + !45 (a call through an unlisted pointer runs on the interpreter tier
+# instead of being skipped), !47 (a compiled hardware access settles the DRAM refresh it owes first, so a
+# $2137 latch sees the beam where the interpreter's does), !46 (a scheduler run's JMP/BRA lands on a compiled
+# entry, so main loops entered by a jump run compiled). Program c9pk2 -> c9pk5 (manifest d7707a9b… unchanged:
+# only emitted code moved): 885k every segment's `of` equal, share 0.3098 % -> 0.1375 %, x86 = arm64; corpus
+# -43.4 % interpreted, 0 regressions, `of` equal 55/55 against !47 alone; !47 itself moves `of` on 18/55
+# entries (-39..+50 cycles; owner accepted as a timing correction); co-sim stride-100 and New Game 6,370
+# GATE PASS, transients as baseline. docs/status/2026-12-10-main-loops-land-compiled.md.
+# Re-pinned 2026-12-10 to 8fcdee1d: + !48 (a landing onto a PC with only a resume label runs the body from
+# that label), !49 (RTI is region-paced, so compiled handlers keep their RTI), !50 (a host interrupt run
+# lands on its vector target; a JML stored in WRAM folds into its compiled destination), !51 (symbols.toml
+# `interrupt = true` roots a handler at every M/X width). Program c9pk5 -> c9pk17 (manifest 7fb70275…):
+# 885k every segment's `of` equal, share 0.1375 % -> 0.0004 %, x86 = arm64; corpus mean share -97 % on the
+# one corpus shard, `of` equal except four APU sync-point moves, each proven equal with
+# SNESRECOMP_LLE_APU_FLUSH_THRESH=0; co-sim stride-100 and New Game 6,370 GATE PASS, transients as baseline.
+# docs/status/2026-12-10-battle-loop-rti-trampolines.md.
+# Re-pinned 2026-12-11 to 1edc5a44: + !52 (a WRAM interrupt handler reached through a JML trampoline is
+# snapshotted for ram_routine capture), !53 (the rollback state carries the compiled-resume records and frame
+# notes, so a core loaded from a snapshot resumes as the one that wrote it). Runtime only: the recompiler and
+# tools are unchanged, so the program is the one generated at 8fcdee1d. Program c9pk18 -> c9pk22 (manifest
+# b9d5a44c…): 885k 130,283 -> 22,397 interpreted cycles (0.0001 %), every segment's `of` equal, x86 = arm64;
+# corpus vs c9pk18 -90.6 / -91.7 / -94.5 % on the three shards, `of` equal 57/57; co-sim stride-100 and New
+# Game 6,370 GATE PASS, transients as baseline; corpus with this runtime `of`-equal to 8fcdee1d (27/27).
+# docs/status/2026-12-11-wram-tasks-title-nmi-menu-tables.md.
+# Re-pinned 2026-12-11 to 21fd2a24: + !54 (a quiescent interpreted run lands on its start PC; an interpreted
+# frame nested inside another bridge frame honours the LLE frame deadline, so frame cuts no longer depend on the
+# tier), !55 (a PLP / call-exit width guard resumes the compiled variant at the live widths instead of handing
+# back; the recomp slot stack is symmetric past its cap, which is now 512). Program c9pk22 -> c9pk25 (manifest
+# a27b5f0d…; c9pk23 cfgs + !55 codegen): 885k 22,397 -> 9,947 interpreted cycles, every segment's `of` equal,
+# x86 = arm64; corpus `of` equal 27/27, 15/15, 15/15, mean share -27.0 / -29.6 / -29.3 % vs c9pk23-24 on !54;
+# co-sim stride-100 and New Game 6,370 GATE PASS on the !55 runtime, transients as baseline.
+# docs/status/2026-12-11-nested-deadline-width-guard-continue.md.
+# Pin moved 2026-12-11 (21fd2a24 -> 563e870b, no program change: manifest_digest still 473c59f4…).
+# Runtime only - P1 makes a 1-byte handback advance its resume record (the >= 2u window rejected
+# FF III's XCE at $C0:001B, so 128 boundaries / 510 cycles of a compiled boot body ran interpreted),
+# and P2 makes the start landing its own decision, tried at the first step the guards accept (a
+# --load-state resume has no record and no frame note, so it had no route into compiled code).
+# 885k 833 -> 152 interpreted cycles, 219 -> 43 insns, every segment's `of` identical, x86 = arm64;
+# corpus `of` equal 27/27, 15/15, 15/15 (no save worse); both co-sims GATE PASS.
+# docs/status/2026-12-11-c9pk29p12-entry-landing.md.
+# 663c00ef adds the authored-names consumer (--names). Gated 2026-12-12: 15-save corpus `of` equal
+# for all 15 ids, AND the 885k playthrough `of` equal total + per-segment on BOTH
+# the arm64 and the x86 build hosts; see docs/status/2026-12-12-authored-names-consumer-gap.md. regen.sh passes --names.
+snesrecomp = https://github.com/dpcartwright/snesrecomp.git#663c00efa930e681362eb619c9b8212489a01826
+ff6_disassembly = https://github.com/everything8215/ff6#813013276c952fdd27edcf7b8b86f17291542cbf
+# The derived name map lives in a GPL-3.0 companion repo that is NOT published
+# with this tree: it is owner-controlled and the public build never fetches it
+# (ADR 0034; `tools/fetch-sources.sh --with-label` is the opt-in path and is
+# off by default, non-fatal, and not required by any build step).
+cc65 = https://github.com/cc65/cc65#V2.19
+# oracle only (never shipped): snes9x + snesref patch, SDL2 for snesref
+snes9x = https://github.com/snes9xgit/snes9x#1bcc369e89f08243e0a462882fb1f3e42e51de3a
+sdl2 = https://github.com/libsdl-org/SDL#release-2.32.8
+
+# Phase 0.2 intake, 2026-12-01 (docs/research/04-rom-intake.md). Headerless images.
+vanilla_rom = Final Fantasy III (USA) (Rev 1) / v1.1
+vanilla_rom_crc32 = c0fa0464
+vanilla_rom_sha256 = 10eccc5d2fab81346dd759f6be478dcb682eef981e8d3d662da176e1f9a996bc
+vanilla_rom_size = 3145728
+
+hack = FFVI SNES Advance v1.7, Regular profile
+hack_patch = Regular_from_USA_v1.1.bps
+hack_patch_sha256 = 6d38a3437be4ef508082986f6033bb0d7d41aa85073672dbb93190fd035448fa
+hack_rom_crc32 = d220d0ed
+hack_rom_sha256 = 3c128e41751686d25d3199eae24a1f8179169a9910e18eeab6339e915c88017f
+hack_rom_size = 4194304

@@ -1,0 +1,80 @@
+# ROM images, patches applied to them, and anything derived from them never enter git.
+*.sfc
+*.smc
+*.swc
+*.fig
+*.bs
+*.st
+*.ips
+*.bps
+*.ups
+*.srm
+rom.cfg
+vanilla/*
+!vanilla/README.md
+
+# Extracted assets / generated game code (built locally from the owner's ROM)
+assets/
+src/gen/
+authority/
+# Recompiler staging dirs: the generator renames its output into place from a
+# sibling named like this, so a regen that is killed leaves one behind. Scratch,
+# never content — a clean `git status` should not depend on a regen finishing.
+**/..gen.snesrecomp-staging-*/
+
+# Fetched upstream sources (pinned in external.pins) and build output
+external/
+build/
+build-*/
+dist/
+.wasm-build/
+__pycache__/
+*.o
+*.a
+*.so
+
+# local runtime state
+.env
+.env.*
+*.log
+saves/
+captures/
+.frames/
+.DS_Store
+.idea/
+.vscode/
+
+# parallel git worktrees (docs/research/03)
+.worktrees/
+
+# local python env (tools/fetch-sources.sh)
+.venv/
+.venv312/
+
+# co-sim mask-check dumps written to the cwd by snes_cosim.py
+cosim_maskchk_*.bin
+
+# Emulator / host dump output written to the cwd (ROM-derived: frames, VRAM/WRAM/CGRAM/OAM/SRAM,
+# audio, traces). Must never be committed; tools/check-no-rom.sh also fails on these.
+/*.bgrx
+/*.bmp
+/*.wav
+/*.jsonl
+/*.bin
+/*.tsv
+/*.info.json
+/*.regs.json
+snesref_*.wav
+snesref_*.jsonl
+*.fb.bgrx
+*.vram.bin
+*.wram.bin
+*.cgram.bin
+*.oam.bin
+*.sram.bin
+*.ppuw.tsv
+*.apu.tsv
+*.dma.tsv
+
+# Written by the co-sim host at exit (atexit handler), one per run in the cwd.
+/last_run_report.json

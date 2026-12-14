@@ -1,0 +1,503 @@
+diff -r patch-base/recompiler/snes65816.py patch-new/recompiler/snes65816.py
+--- patch-base/recompiler/snes65816.py	2026-12-13 01:02:57.009264675 +0000
++++ patch-new/recompiler/snes65816.py	2026-12-13 01:08:26.164588093 +0000
+@@ -177,6 +177,31 @@
+     return addr >= 0x8000 and ((bank & 0xFF) < 0x40 or bank >= 0x80)
+ 
+ 
++def wram_shadow_alias(bank: int, addr: int):
++    """The ROM identity of a HiROM WRAM low-page shadow address, else None.
++
++    `runner/src/snes/snes.c` `snes_read()` answers a fetch at `${bank}:{addr}` from
++    `snes->ram[addr]` whenever the bank is a system bank ($00-$3F / $80-$BF) and
++    `addr < $2000`, so a callee named there executes WRAM, not the cartridge: this is
++    why `is_rom_address` refuses it and why the rung compiles nothing at that address.
++    The mirror policy resolves the callee to the body emitted for the SAME linear
++    offset, which is where bank `(bank & 0x3F) | 0x40` points.
++
++    Deliberately narrow: no alias for `$7E/$7F` (WRAM proper), for `$2000-$7FFF` of a
++    system bank (SRAM, registers or open bus at runtime -- never ROM), for an address
++    that is already ROM, and for any mapping other than HiROM. Twin of
++    `recompiler-rs/src/rom.rs` `wram_shadow_alias`; the two must stay in step.
++    """
++    if _active_rom_mapping != ROM_MAP_HIROM:
++        return None
++    bank, addr = bank & 0xFF, addr & 0xFFFF
++    if bank in (0x7E, 0x7F):
++        return None
++    if addr >= 0x2000 or is_rom_address(bank, addr):
++        return None
++    return (((bank & 0x3F) | 0x40) << 16) | addr
++
++
+ def rom_bank_mirror(bank: int):
+     """Execution-compatible XOR-80 bank pair, not every physical ROM alias.
+ 
+diff -r patch-base/recompiler/v2/codegen.py patch-new/recompiler/v2/codegen.py
+--- patch-base/recompiler/v2/codegen.py	2026-12-13 01:02:57.011585276 +0000
++++ patch-new/recompiler/v2/codegen.py	2026-12-13 01:08:26.165599134 +0000
+@@ -409,8 +409,36 @@
+     return _EMITTED_NAMES.get(pc24 & 0xFFFFFF)
+ 
+ 
+-from snes65816 import rom_bank_mirror
++from snes65816 import rom_bank_mirror, wram_shadow_alias
+ 
++
++def wram_mirror_owner(addr_24: int):
++    """MIRROR POLICY (docs/research/80): the PC whose emitted body answers for a
++    WRAM-shadow call target, or None when nothing may stand in for it.
++
++    A short ``JSR $xxxx`` from a system bank into the WRAM low-page mirror (HiROM,
++    `addr < $2000`; see `snes65816.wram_shadow_alias`) has no body at its own address
++    and never can have one. The rung does compile the same linear offset in the ROM
++    window, so that body is what the call names -- but only when it exists, and only for
++    the naming/demand side. Every interpreter (`LLE`) arm of the emitted call keeps the
++    RAW guest address, so a path the analysis could not answer still executes what the
++    guest would execute.
++
++    Returns None for a target with a body of its own, for an alias with no body, and for
++    anything the alias rule does not cover.
++    """
++    a = addr_24 & 0xFFFFFF
++    if a in _NAME_RESOLVER or get_emitted_name(a) or _VALID_VARIANTS.get(a):
++        return None
++    alias = wram_shadow_alias((a >> 16) & 0xFF, a & 0xFFFF)
++    if alias is None:
++        return None
++    for cand in (alias, alias ^ 0x800000):
++        if (cand in _NAME_RESOLVER or get_emitted_name(cand)
++                or _VALID_VARIANTS.get(cand)):
++            return cand
++    return None
++
+ def set_name_resolver(name_map: Dict[int, str]) -> None:
+     """Replace the call-target name resolver. Pass an empty dict to clear.
+ 
+@@ -2273,6 +2301,13 @@
+     if op.target is None:
+         return ["/* Call: target unknown — caller dispatches */"]
+     addr = op.target & 0xFFFFFF
++    # MIRROR POLICY (docs/research/80): a short JSR whose entry is a HiROM WRAM
++    # low-page shadow names the body compiled for the same linear offset. `name_addr`
++    # is the NAMING and DEMAND identity only; `addr` stays the guest address and is
++    # what every interpreter (LLE) arm below enters, so a width the runtime does not
++    # match still falls back to executing the address the guest named.
++    name_addr = wram_mirror_owner(addr) if not op.long else None
++    name_addr = addr if name_addr is None else name_addr
+     # Reject Calls whose target is structurally out of LoROM AND has no
+     # cfg name. With a cfg name the user has explicitly declared an HLE
+     # or hand-written backing (e.g. SmwRunDecompressFromWRAM at $7F:8000
+@@ -2283,15 +2318,16 @@
+     # actually run. To clean up the cfg `name`+`void` stub blocks for
+     # similar dead-code targets, delete the cfg entries and re-regen —
+     # this gate then rejects them in subsequent runs.
+-    if _is_invalid_lorom_call_target(addr) and addr not in _NAME_RESOLVER:
++    if _is_invalid_lorom_call_target(addr) and addr not in _NAME_RESOLVER \
++            and name_addr == addr:
+         _REJECTED_CALL_TARGETS.add(addr)
+         return [f"/* Call: target ${addr:06X} not a valid LoROM code "
+                 f"address and no cfg name — skipped (decoder followed "
+                 f"garbage operand past an RTS) */"]
+-    base_name = _NAME_RESOLVER.get(addr)
++    base_name = _NAME_RESOLVER.get(name_addr)
+     if base_name is None:
+-        bank = (addr >> 16) & 0xFF
+-        pc = addr & 0xFFFF
++        bank = (name_addr >> 16) & 0xFF
++        pc = name_addr & 0xFFFF
+         base_name = f"bank_{bank:02X}_{pc:04X}"
+     target_bank = (addr >> 16) & 0xFF
+     # Runtime (m, x) dispatch: emit a 4-way switch on cpu->m_flag,
+@@ -2325,8 +2361,8 @@
+             "}",
+         ]
+         return lines
+-    for em, ex in valid_variant_list(addr):
+-        _UNRESOLVED_CALL_TARGETS.add((addr, em, ex))
++    for em, ex in valid_variant_list(name_addr):
++        _UNRESOLVED_CALL_TARGETS.add((name_addr, em, ex))
+     if op.terminal:
+         if op.long:
+             raise ValueError("terminal call contract is only valid for direct JSR")
+@@ -2344,7 +2380,7 @@
+             "  switch (((cpu->m_flag & 1) << 1) | (cpu->x_flag & 1)) {",
+         ]
+         lines += variant_dispatch_case_lines(
+-            addr, base_name,
++            name_addr, base_name,
+             pre_call=[
+                 "cpu_tailcall_inherit_return_context(_entry_s, _hrv);"
+             ],
+@@ -2405,7 +2441,7 @@
+             "switch (((cpu->m_flag & 1) << 1) | (cpu->x_flag & 1)) {",
+         ]
+         body += variant_dispatch_case_lines(
+-            addr, base_name, indent="  ",
++            name_addr, base_name, indent="  ",
+             lle_fallback=(
+                 f"interp_tier_run_call_frame(cpu, {_transfer_target_expr(addr, op.long)}, "
+                 f"{call_trace_pc}, 3, NULL)"))
+@@ -2426,7 +2462,7 @@
+         "  switch (((cpu->m_flag & 1) << 1) | (cpu->x_flag & 1)) {",
+     ]
+     lines += variant_dispatch_case_lines(
+-        addr, base_name,
++        name_addr, base_name,
+         lle_fallback=(
+             f"interp_tier_run_call_frame(cpu, {_transfer_target_expr(addr, op.long)}, "
+             f"{call_trace_pc}, 2, NULL)"))
+diff -r patch-base/recompiler/v2/decoder.py patch-new/recompiler/v2/decoder.py
+--- patch-base/recompiler/v2/decoder.py	2026-12-13 01:02:57.011024446 +0000
++++ patch-new/recompiler/v2/decoder.py	2026-12-13 01:08:26.165070292 +0000
+@@ -42,11 +42,35 @@
+ 
+ from snes65816 import (  # noqa: E402
+     decode_insn, lorom_offset, rom_bank_mirror, is_materialized_rom_address, Insn,
+-    get_rom_mapping,
++    get_rom_mapping, wram_shadow_alias,
+     ABS, INDIR, INDIR_X, LONG, IMM,
+ )
+ 
+ 
++def callee_identities(pc24: int, include_shadow: bool):
++    """The identities a callee fact may be recorded under, in lookup order: the
++    address, its execution mirror, then -- only for a short same-bank ``JSR`` -- the
++    ROM identity of the same linear offset plus that identity's mirror.
++
++    MIRROR POLICY (docs/research/80). Twin of `recompiler-rs/src/rom.rs`
++    `callee_identities`; the Rust side is the analyzer's answer, this one is the
++    emitter's, and they must agree or the emitted body continues at a width the
++    analysis never claimed.
++    """
++    pc24 &= 0xFFFFFF
++    out = [pc24]
++    mirror = pc24 ^ 0x800000
++    if rom_bank_mirror((pc24 >> 16) & 0xFF) is not None:
++        out.append(mirror)
++    if include_shadow:
++        alias = wram_shadow_alias((pc24 >> 16) & 0xFF, pc24 & 0xFFFF)
++        if alias is not None:
++            out.append(alias)
++            if rom_bank_mirror((alias >> 16) & 0xFF) is not None:
++                out.append(alias ^ 0x800000)
++    return out
++
++
+ def addr24(bank: int, pc: int) -> int:
+     """Pack bank + 16-bit PC into a 24-bit address (matches Insn.addr)."""
+     return ((bank & 0xFF) << 16) | (pc & 0xFFFF)
+@@ -1002,19 +1026,20 @@
+             if nskip:
+                 next_pc = (next_pc + nskip) & 0xFFFF
+         callee_exit_known = False
++        # MIRROR POLICY scope: short, same-bank `JSR $xxxx` only (the shape that set
++        # `target_pc24` above). `JSL` loads PB from its operand, so the alias body was
++        # emitted under a different program bank and may not stand in for it.
++        shadow_mirror = mnem == 'JSR' and insn.length == 3 and insn.mode != INDIR_X
+         if callee_exit_mx is not None:
+             if target_pc24 is not None:
+                 # Lookup keyed by (target_pc24, entry_m, entry_x) — same
+                 # entry variant we're invoking. Different variants of
+                 # the same callee may have different exit (m, x).
+-                key_lookup = (target_pc24, post_m, post_x)
+-                hit = callee_exit_mx.get(key_lookup)
+-                if hit is None:
+-                    tbank = (target_pc24 >> 16) & 0xFF
+-                    if rom_bank_mirror(tbank) is not None:
+-                        mirror_pc24 = target_pc24 ^ 0x800000
+-                        hit = callee_exit_mx.get(
+-                            (mirror_pc24, post_m, post_x))
++                hit = None
++                for _id in callee_identities(target_pc24, shadow_mirror):
++                    hit = callee_exit_mx.get((_id, post_m, post_x))
++                    if hit is not None:
++                        break
+                 if hit is not None:
+                     em, ex = hit
+                     if em is not None and ex is not None:
+@@ -1034,12 +1059,11 @@
+         # program fixed point; proven facts need no such fences.
+         if (not callee_exit_known and target_pc24 is not None
+                 and callee_exit_mx_modes is not None):
+-            mode_set = callee_exit_mx_modes.get((target_pc24, post_m, post_x))
+-            if mode_set is None:
+-                tbank = (target_pc24 >> 16) & 0xFF
+-                if rom_bank_mirror(tbank) is not None:
+-                    mode_set = callee_exit_mx_modes.get(
+-                        (target_pc24 ^ 0x800000, post_m, post_x))
++            mode_set = None
++            for _id in callee_identities(target_pc24, shadow_mirror):
++                mode_set = callee_exit_mx_modes.get((_id, post_m, post_x))
++                if mode_set is not None:
++                    break
+             if mode_set is not None:
+                 if not mode_set:
+                     # Empty is a positive proof that this callee never
+diff -r patch-base/recompiler-rs/src/bin/analyze.rs patch-new/recompiler-rs/src/bin/analyze.rs
+--- patch-base/recompiler-rs/src/bin/analyze.rs	2026-12-13 01:02:56.972687257 +0000
++++ patch-new/recompiler-rs/src/bin/analyze.rs	2026-12-13 01:08:26.163917505 +0000
+@@ -26,7 +26,7 @@
+ use snesrecomp_analyzer::insn::Mode;
+ use snesrecomp_analyzer::rom::{
+     addr_to_rom_offset, detect_rom_mapping, execution_mirror_bank as mirror_bank, is_rom_address,
+-    load_rom, vector_table_offset, RelocRegion, RomMapping,
++    load_rom, vector_table_offset, wram_shadow_alias, RelocRegion, RomMapping,
+ };
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+@@ -360,12 +360,19 @@
+         for entry in &cfg.entries {
+             let pc24 = (bank << 16) | (entry.start & 0xFFFF);
+             entries.entry(pc24).or_insert_with(|| entry.clone());
++            // MIRROR POLICY: a `func` line at a HiROM WRAM low-page shadow is seeded at
++            // the ROM identity of the same linear offset. The shadow identity can never
++            // hold a decoded body -- `is_rom_address` refuses it because the runtime
++            // answers that fetch from WRAM -- so materialising it yields nothing but an
++            // empty `lle_only` node, which is exactly what declaring banks $03/$83
++            // produced in docs/research/78. For every other entry `root_pc24 == pc24`.
++            let root_pc24 = wram_shadow_alias(mapping, pc24).unwrap_or(pc24);
+             if all_cfg_roots {
+-                roots.insert(VariantKey::new(pc24, entry.entry_m, entry.entry_x));
++                roots.insert(VariantKey::new(root_pc24, entry.entry_m, entry.entry_x));
+                 if let Some(force_variants) = &entry.force_variants {
+                     for &(m, x) in force_variants {
+-                        roots.insert(VariantKey::new(pc24, m, x));
+-                        if let Some(mirror_pc24) = mirror_pc24(mapping, pc24) {
++                        roots.insert(VariantKey::new(root_pc24, m, x));
++                        if let Some(mirror_pc24) = mirror_pc24(mapping, root_pc24) {
+                             roots.insert(VariantKey::new(mirror_pc24, m, x));
+                         }
+                     }
+@@ -729,6 +736,28 @@
+             None
+         };
+         if let Some((kind, target)) = direct {
++            // MIRROR POLICY (docs/research/80), at the one place a call becomes a
++            // demand: a short same-bank `JSR $xxxx` whose entry sits in the HiROM WRAM
++            // low-page mirror names the body compiled for the same linear offset --
++            // which is the identity `labeled_successors` takes the callee's exit widths
++            // from, and the identity `_emit_call` calls. Applied only when that alias
++            // really is code; tail transfers and `JSL` keep the raw guest address,
++            // where the emitter hands RAM code to the interpreter.
++            let target = if kind == "direct_call"
++                && insn.mnem == "JSR"
++                && insn.length == 3
++                && insn.mode != Mode::IndirX
++            {
++                match wram_shadow_alias(mapping, target.pc24 & 0xFFFFFF) {
++                    Some(alias) => {
++                        let aliased = VariantKey::new(alias, target.m, target.x);
++                        if target_is_code(aliased, inputs, rom, mapping) { aliased } else { target }
++                    }
++                    None => target,
++                }
++            } else {
++                target
++            };
+             let resolution = if target_is_code(target, inputs, rom, mapping) {
+                 "aot_exact"
+             } else {
+diff -r patch-base/recompiler-rs/src/decoder.rs patch-new/recompiler-rs/src/decoder.rs
+--- patch-base/recompiler-rs/src/decoder.rs	2026-12-13 01:02:56.972834138 +0000
++++ patch-new/recompiler-rs/src/decoder.rs	2026-12-13 01:08:26.163981478 +0000
+@@ -17,8 +17,8 @@
+ 
+ use crate::insn::{decode_insn, Insn, Mode};
+ use crate::rom::{
+-    addr_in_reloc_region, addr_to_rom_offset, execution_mirror_bank, is_rom_address, RelocRegion,
+-    RomMapping,
++    addr_in_reloc_region, addr_to_rom_offset, callee_identities, execution_mirror_bank,
++    is_rom_address, RelocRegion, RomMapping,
+ };
+ 
+ pub const PHP_STACK_MAX_DEPTH: usize = 8;
+@@ -892,6 +892,12 @@
+             } else {
+                 None
+             };
++        // MIRROR POLICY scope: a short, same-bank `JSR $xxxx` (which is exactly the
++        // `target_pc24` shape above -- `addr24` re-uses the caller's bank) whose entry
++        // falls in the HiROM WRAM low-page mirror may be answered by the body compiled
++        // for the same linear offset in the ROM window. `JSL` is excluded: it loads PB
++        // with the target bank, and the alias body was emitted under a different one.
++        let shadow_mirror = mnem == "JSR" && insn.length == 3 && insn.mode != Mode::IndirX;
+         let mut eff_next_pc = next_pc;
+         let skip_map = env.callee_inline_skip.or(env.global_inline_skip);
+         if let (Some(map), Some(tp)) = (skip_map, target_pc24) {
+@@ -911,13 +917,15 @@
+         let mut callee_exit_known = false;
+         if let Some(cem) = env.callee_exit_mx {
+             if let Some(tp) = target_pc24 {
+-                let mut hit = cem.get(&(tp, post_m, post_x)).copied();
+-                if hit.is_none() {
+-                    let tbank = (tp >> 16) & 0xFF;
+-                    if execution_mirror_bank(mapping, tbank).is_some() {
+-                        hit = cem.get(&(tp ^ 0x800000, post_m, post_x)).copied();
+-                    }
+-                }
++                // `callee_identities` = the address, its execution mirror, and (for a
++                // WRAM low-page shadow entry) the ROM identity of the same linear
++                // offset plus that identity's mirror -- the mirror policy's whole
++                // contribution on this side: the callee's exit widths come from the
++                // body the rung already compiles for those bytes.
++                let hit = callee_identities(mapping, tp, shadow_mirror)
++                    .into_iter()
++                    .flatten()
++                    .find_map(|id| cem.get(&(id, post_m, post_x)).copied());
+                 if let Some((em, ex)) = hit {
+                     ret_m = em & 1;
+                     ret_x = ex & 1;
+@@ -927,13 +935,10 @@
+         }
+         if let (Some(tp), Some(cmm)) = (target_pc24, env.callee_exit_mx_modes) {
+             if !callee_exit_known {
+-                let mut mode_set: Option<Vec<(u8, u8)>> = cmm.get(&(tp, post_m, post_x)).cloned();
+-                if mode_set.is_none() {
+-                    let tbank = (tp >> 16) & 0xFF;
+-                    if execution_mirror_bank(mapping, tbank).is_some() {
+-                        mode_set = cmm.get(&(tp ^ 0x800000, post_m, post_x)).cloned();
+-                    }
+-                }
++                let mode_set = callee_identities(mapping, tp, shadow_mirror)
++                    .into_iter()
++                    .flatten()
++                    .find_map(|id| cmm.get(&(id, post_m, post_x)).cloned());
+                 if let Some(v) = mode_set {
+                     let mut pairs: Vec<(u8, u8)> = v.iter().map(|&(m, x)| (m & 1, x & 1)).collect();
+                     pairs.sort();
+@@ -3581,10 +3586,18 @@
+             None
+         };
+         if let Some(tp) = tp {
+-            cem_keys.push((tp, ins.m_flag, ins.x_flag));
+-            let tbank = (tp >> 16) & 0xFF;
+-            if execution_mirror_bank(graph.rom_mapping, tbank).is_some() {
+-                cem_keys.push((tp ^ 0x800000, ins.m_flag, ins.x_flag));
++            // The dependency set must be the keys `labeled_successors` ACTUALLY
++            // consults. It now consults the WRAM-shadow alias too (short JSR only), so
++            // the alias facts are declared here; leave them out and a caller decoded
++            // before its alias got an exit fact would be judged cache-valid forever --
++            // silently under-clearing, and reporting a census the fixpoint never had.
++            let shadow_mirror =
++                ins.mnem == "JSR" && ins.length == 3 && ins.mode != Mode::IndirX;
++            for id in callee_identities(graph.rom_mapping, tp, shadow_mirror)
++                .into_iter()
++                .flatten()
++            {
++                cem_keys.push((id, ins.m_flag, ins.x_flag));
+             }
+         }
+         for tp in dispatch_targets {
+diff -r patch-base/recompiler-rs/src/rom.rs patch-new/recompiler-rs/src/rom.rs
+--- patch-base/recompiler-rs/src/rom.rs	2026-12-13 01:02:56.972253028 +0000
++++ patch-new/recompiler-rs/src/rom.rs	2026-12-13 01:08:26.163739171 +0000
+@@ -171,6 +171,58 @@
+     }
+ }
+ 
++/// The HiROM WRAM low-page shadow and the ROM identity of its same linear offset.
++///
++/// `runner/src/snes/snes.c` `snes_read()` answers a fetch at `${bank}:{addr}` from
++/// `snes->ram[addr]` whenever the bank is a system bank (`$00-$3F`, `$80-$BF`) and
++/// `addr < $2000`, so such a callee executes WRAM: `is_rom_address` correctly refuses
++/// to judge it as ROM, and a callee named at that address decodes to nothing.
++///
++/// The mirror policy resolves the callee to the body the rung already compiles for the
++/// SAME linear offset: `addr_to_rom_offset(HiRom, bank, addr)` is
++/// `((bank & 0x3F) << 16) | addr`, which is exactly what bank `(bank & 0x3F) | 0x40`
++/// resolves to (and `execution_mirror_bank` then also pairs it with `$C0|(bank & 0x3F)`).
++///
++/// `None` for every address that is already a ROM address, for WRAM banks `$7E/$7F`,
++/// for `$2000-$7FFF` of a system bank (the runtime answers that window with SRAM,
++/// registers or open bus -- never ROM, so no alias is defensible there), and for every
++/// mapping other than HiROM.
++pub fn wram_shadow_alias(mapping: RomMapping, pc24: u32) -> Option<u32> {
++    if mapping != RomMapping::HiRom {
++        return None;
++    }
++    let bank = (pc24 >> 16) & 0xFF;
++    let addr = pc24 & 0xFFFF;
++    if bank == 0x7E || bank == 0x7F {
++        return None;
++    }
++    if addr >= 0x2000 || is_rom_address(mapping, bank, addr) {
++        return None;
++    }
++    Some((((bank & 0x3F) | 0x40) << 16) | addr)
++}
++
++/// Every identity a callee fact may be recorded under, in lookup order: the address
++/// itself, its execution mirror and -- only when `include_shadow` is set -- the ROM
++/// identity of the same linear offset plus that identity's execution mirror.
++///
++/// `include_shadow` is the mirror policy's scope switch and is set for one class only:
++/// a short, same-bank `JSR $xxxx` (see `labeled_successors`). A `JSL` loads PB with the
++/// target bank, and a tail transfer has no continuation whose widths could be wrong, so
++/// for both the emitter keeps the raw guest address and the analysis may not claim an
++/// alias for it.
++pub fn callee_identities(mapping: RomMapping, pc24: u32, include_shadow: bool) -> [Option<u32>; 4] {
++    let pc24 = pc24 & 0xFFFFFF;
++    let mirror = execution_mirror_bank(mapping, (pc24 >> 16) & 0xFF)
++        .map(|bank| ((bank << 16) | (pc24 & 0xFFFF)) & 0xFFFFFF);
++    let alias = include_shadow.then(|| wram_shadow_alias(mapping, pc24)).flatten();
++    let alias_mirror = alias.and_then(|a| {
++        execution_mirror_bank(mapping, (a >> 16) & 0xFF)
++            .map(|bank| ((bank << 16) | (a & 0xFFFF)) & 0xFFFFFF)
++    });
++    [Some(pc24), mirror, alias, alias_mirror]
++}
++
+ /// A RAM-executed-from-ROM region: the bytes at WRAM `ram_addr..ram_addr+length`
+ /// (in `ram_bank`) are a linear copy of ROM `rom_off..` (in `rom_bank`). All
+ /// logical addresses stay at the WRAM execution address; only byte-fetch is
+@@ -245,6 +297,49 @@
+     use super::*;
+ 
+     #[test]
++    fn wram_shadow_alias_is_the_same_linear_offset() {
++        // The runtime answers ${bank}:{addr} for a system bank below $2000 from WRAM
++        // (`snes.c` `snes_read`), and the analyzer's offset formula puts the same bytes
++        // at `(bank & 0x3F) << 16 | addr` -- which is what bank `(bank & 0x3F) | 0x40`
++        // resolves to. The alias must land on that identity, not on the XOR-80 pair.
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x031174), Some(0x431174));
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x831174), Some(0x431174));
++        // The alias and the shadow agree on the linear offset the mirror claims; the
++        // shadow address itself is not addressable through `rom_offset` (it asserts the
++        // HiROM window), which is the very refusal this policy routes around.
++        assert_eq!(rom_offset(RomMapping::HiRom, 0x43, 0x1174), 0x31174);
++        assert_eq!(rom_offset(RomMapping::HiRom, 0xC3, 0x1174), 0x31174);
++        // Already ROM: no alias.
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x038000), None);
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x431174), None);
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0xC31174), None);
++        // The $2000-$7FFF window of a system bank is SRAM / registers / open bus at
++        // runtime, never ROM, so it gets no alias either.
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x033A01), None);
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x036100), None);
++        // WRAM proper has no ROM identity, and no other mapping gets this treatment.
++        assert_eq!(wram_shadow_alias(RomMapping::HiRom, 0x7E1174), None);
++        assert_eq!(wram_shadow_alias(RomMapping::LoRom, 0x031174), None);
++        assert_eq!(wram_shadow_alias(RomMapping::Sa1, 0x031174), None);
++    }
++
++    #[test]
++    fn callee_identities_add_the_alias_only_when_asked() {
++        let plain = callee_identities(RomMapping::HiRom, 0x031174, false);
++        assert_eq!(plain, [Some(0x031174), Some(0x831174), None, None]);
++        let mirrored = callee_identities(RomMapping::HiRom, 0x031174, true);
++        assert_eq!(
++            mirrored,
++            [Some(0x031174), Some(0x831174), Some(0x431174), Some(0xC31174)]
++        );
++        // A ROM-window address is unchanged by the flag.
++        assert_eq!(
++            callee_identities(RomMapping::HiRom, 0x431174, true),
++            callee_identities(RomMapping::HiRom, 0x431174, false)
++        );
++    }
++
++    #[test]
+     fn lorom_basic() {
+         // bank 0, $8000 -> offset 0
+         assert_eq!(lorom_offset(0x00, 0x8000), 0);

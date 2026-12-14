@@ -1,0 +1,21 @@
+# Generation recipe (read automatically by `snesrecomp_cli.py generate --cfg-dir recomp`).
+# Region-paced instruction timing: each data access is charged at its real memory speed, as the
+# interpreter does, instead of every cycle at the code region's speed. Removes the AOT-vs-LLE
+# lag-frame skew (docs/research/07). Requires instruction blocks.
+schema = 1
+instruction_blocks = true
+region_paced = true
+# AOT resume: when the frame model unwinds compiled code mid-routine, the interpreter finishes only up
+# to the next instruction a compiled variant can resume at, then hands back (the resume table). Gated
+# 2026-12-04 on fork main 0e350ef with width-transparent exit facts (tools/infer_exit_widths.py): the
+# hour TAS (72,000 frames, FF3_INPUT_FILE offset 212, zero SRAM) is frame-for-frame identical in
+# master clock and full state to resume off, 7.96% interpreted vs 8.71%.
+aot_resume = true
+
+# Plain MMIO loads and stores in region-paced code run compiled (paced bus helpers), APU ports
+# included; RMW and pointer-mode loads keep the interpreter hand-back. The helpers time each hardware
+# access as the interpreter does (instruction-start clock, access offset, APU caught up through the
+# previous instruction). 2026-12-05: the story-point Albrook save, which drifted from LLE from
+# frame 735 with "writes", matches LLE byte for byte at frames 2600/2720.
+[emitter]
+paced_mmio = "all"

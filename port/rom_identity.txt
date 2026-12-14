@@ -1,0 +1,49 @@
+# ROM identity for Final Fantasy III — the single source of truth.
+#
+# Read by three consumers, so a revision change is made once, here:
+#   - the build   (CMake generates snesrecomp_rom_identity.h from this file)
+#   - tools/regen.sh
+#   - .github/workflows/release.yml
+#
+# Format is `key = value`, one per line; `#` starts a comment. Values may be
+# quoted. Leaving a digest empty means the build cannot verify a ROM it is
+# handed — it will say so rather than accept it.
+
+display_name    = Final Fantasy III
+rom_file        = ff3_us_v1.1.sfc
+# Every digest of the bare image (copier header stripped), so a caller can
+# identify the cartridge from this file rather than ask the user to hash the
+# ROM again. The build verifies on crc32/sha256.
+expected_crc32  = c0fa0464
+expected_md5    = 544311e104805e926083acf29ec664da
+expected_sha1   = 057ada1c641e3e0b3ca34e6e4f4eb1b05a87143a
+expected_sha256 = 10eccc5d2fab81346dd759f6be478dcb682eef981e8d3d662da176e1f9a996bc
+rom_size        = 3145728
+mapping         = hirom
+region          = USA
+# What a mod package's [[target]] game_id must name to apply to this title
+# (snesrecomp/docs/MOD_PACKAGES.md). Stable across revisions on purpose.
+game_id         = finalfantasyiii-usa
+
+# ── Enhanced edition (ADR 0032) ──────────────────────────────────────────────
+#
+# One title, two cartridges in the same executable: Vanilla (the keys above)
+# and the owner's Enhanced edition (the SNES Advance v1.7 patch applied to the
+# same cartridge at build time). These keys are parsed and emitted the same
+# way the stock keys are (tools/rom_identity.py; SNESRECOMP_ENHANCED_* in the
+# generated header), and the same rule applies: an empty digest means the
+# edition cannot be checked, and the runtime says so rather than accepting the
+# image. An empty enhanced_rom_sha256 is the normal "this build ships only
+# Vanilla" state.
+#
+# The first digest is the image the edition boots; the second, its generated
+# module. A wrong Enhanced image therefore fails the build's own identity gate,
+# not a player's session (ADR 0032 decision 3). The stock keys above are the
+# build-time gate for Vanilla, and these are the build-time gate for the
+# Enhanced edition; the module's own descriptor (`module_v2.c`) stays the
+# runtime gate either way.
+enhanced_display_name       = Final Fantasy III (Enhanced)
+enhanced_rom_file           = ffvi_snes_advance_v1.7.sfc
+enhanced_rom_sha256         = 3c128e41751686d25d3199eae24a1f8179169a9910e18eeab6339e915c88017f
+enhanced_rom_size           = 4194304
+enhanced_rom_module_sha256  = 473c59f4d74b27d9597808d69b072305a4f0a3e175790b39505088358c655220

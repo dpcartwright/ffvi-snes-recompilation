@@ -1,0 +1,19 @@
+# Framework checkout used by the build (see port/CMakeLists.txt, which reads
+# SNESRECOMP_ROOT and fails configure when runner/runner.cmake is absent).
+#
+# The URL below is the public home of the framework fork; it resolves, and a
+# public clone gets a working tree from it.  What revision a release build
+# checks out is the `snesrecomp = <url>#<commit>` line in external.pins, which
+# `tools/external-pin.sh` verifies; plain `git submodule update` takes HEAD
+# instead, so a build that skips the pin step is not a graded build.
+# A .gitmodules file cannot pin a revision - git stores submodule revisions as a
+# gitlink in the tree, not as a revision in this file - so the intended revision
+# lives in external.pins (`snesrecomp = <url>#<sha>`) and is what a build must
+# check out. This repo's release tooling reads external.pins, and because the
+# framework tree is a plain fetch/checkout rather than a registered submodule (it
+# is git-ignored under external/, and port/snesrecomp is a relative symlink into
+# it), the revision is only meaningful when `git submodule update` is combined
+# with that pin.
+[submodule "external/snesrecomp"]
+	path = external/snesrecomp
+	url = https://github.com/dpcartwright/snesrecomp.git

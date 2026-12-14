@@ -1,0 +1,25 @@
+# Sample customization for Final Fantasy III (the port's own file)
+#
+# This file lives beside the executable, beside config.ini. It is the
+# port's own config surface: the framework never reads it. Every line
+# defaults to the stock value (or is absent), and with no file the game
+# is byte-identical to a build without the layer at all.
+
+[ff3.input]
+# Button remap: what the player's physical button does, as old:new[,old:new...]
+# Buttons: a b x y l r select start up down left right. A press of any
+# listed button arrives in-game as its target; other buttons pass through.
+#   Example: pressing A behaves as B.
+#   remap = "a:b"
+#   Example: the C-stick... no. Multiple rules:
+#   remap = "a:b,x:y"
+remap = ""
+
+# (Reserved, not applied by this build: [ff3.widescreen], [ff3.audio],
+# [ff3.accessibility]. They need a new host hook and are not armed.)
+
+[ff3.frame]
+# Slow motion: host wall-clock pacing only. The guest still advances one
+# frame per frame event; the host simply spends more wall-clock per
+# frame. 0 = off (stock), 1 = 4×, 2 = 2×, 3 = 1.5× the stock budget.
+slow_motion = 0
