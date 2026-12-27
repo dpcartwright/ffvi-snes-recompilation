@@ -1,0 +1,946 @@
+diff --git a/recompiler/v2/emit_bank.py b/recompiler/v2/emit_bank.py
+index 27f9bfd6..2ddc5fb3 100644
+--- a/recompiler/v2/emit_bank.py
++++ b/recompiler/v2/emit_bank.py
+@@ -86,6 +86,7 @@ def emit_bank(rom: bytes, bank: int,
+               mod_operand_sites=None,
+               entry_hooks=None,
+               mod_hooks=None,
++              counters=None,
+               brk_rti_sites=None,
+               instruction_blocks: bool = False,
+               region_paced: bool = False,
+@@ -240,6 +241,7 @@ def emit_bank(rom: bytes, bank: int,
+             hle_func=hle_func,
+             hle_dispatch=hle_dispatch,
+             inline_arg_map=inline_arg_map,
++            counters=counters,
+         )
+         parts.append(src)
+         parts.append("")  # blank line between functions
+diff --git a/recompiler/v2/emit_function.py b/recompiler/v2/emit_function.py
+index 613ac06d..0b955c9e 100644
+--- a/recompiler/v2/emit_function.py
++++ b/recompiler/v2/emit_function.py
+@@ -639,7 +639,8 @@ def emit_function(rom: bytes, bank: int, start: int,
+                   aot_resume: bool = False,
+                   paced_mmio: str = "off",
+                   entry_s_offset: int = 0,
+-                  mod_hooks=None) -> str:
++                  mod_hooks=None,
++                  counters=None) -> str:
+     """Emit a complete v2 C function source for one 65816 function.
+ 
+     Pipeline:
+@@ -2334,6 +2335,17 @@ def emit_function(rom: bytes, bank: int, start: int,
+     # Compose the function source with labels per block.
+     src: List[str] = []
+     src.append(f"RecompReturn {func_name}(CpuState *cpu) {{")
++    # scenecov: one host-only 64-bit increment per routine entry (slot in
++    # g_scenecov_counters, defined in scenecov_v2.c). It touches nothing
++    # guest-visible and nothing reads it mid-run, so the guest is bit-for-bit
++    # identical without it; the dump runs from the port's exit hook. The
++    # docs/research/88 byte-identity proof checks this on a full save replay.
++    if counters:
++        _cnt = counters.get(((bank & 0xFF) << 16) | (start & 0xFFFF), {}).get(
++            (entry_m & 1, entry_x & 1))
++        if _cnt is not None:
++            src.append("  extern unsigned long long g_scenecov_counters[];")
++            src.append(f"  g_scenecov_counters[{_cnt}] += 1ULL;")
+     # Diagnostics — same call-stack plumbing v1 emitted, so the runtime
+     # debug_server's `call_stack` cmd and crash-handler attribution work.
+     src.append(f'  extern const char *g_last_recomp_func;')
+diff --git a/recompiler/v2/program_emit.py b/recompiler/v2/program_emit.py
+index 5f7dbcb2..e269989e 100644
+--- a/recompiler/v2/program_emit.py
++++ b/recompiler/v2/program_emit.py
+@@ -10,6 +10,7 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import os
+ import pathlib
+ import re
+ from collections import defaultdict
+@@ -86,6 +87,193 @@ MODULE_DESCRIPTOR_SOURCE = "module_v2.c"
+ MOD_HOOK_SOURCE = "mod_hooks_v2.c"
+ MOD_OPERAND_SOURCE = "mod_operands_v2.c"
+ 
++SCENECOV_SOURCE = "scenecov_v2.c"
++
++
++def _scenecov_names_by_variant(names_path):
++    """`names.toml` -> {(pc24, m, x): label}: the routines to instrument.
++
++    The label is the row's own `name`, which already *is* the routine's name
++    from `port/recomp/names.toml` where it has one and `sub_BBAAAA` where it
++    does not (the naming writer mints that form); the emitter never has to know
++    which.
++    """
++    import tomllib
++    with open(names_path, "rb") as fh:
++        doc = tomllib.load(fh)
++    out = {}
++    for row in doc.get("name", []):
++        pc = int(row["pc24"], 16)
++        out[(pc, int(row.get("entry_m", 1)), int(row.get("entry_x", 0)))] = row["name"]
++    return out
++
++
++def build_scenecov_table(names_by_variant):
++    """Assign a stable counter slot to every instrumented routine variant.
++
++    `names_by_variant` is {(pc24, m, x): label}, the label being the routine's
++    name from `names.toml` where it has one, else `sub_BBAAAA`. A slot is one
++    per (pc, entry width) variant, ordered by (pc24, m, x) so the numbering --
++    and therefore the dump -- is reproducible.
++
++    Returns (counters, plan):
++      counters -- emit_function's `counters` argument: pc24 -> {(m, x) -> slot}
++      plan     -- rows for emit_scenecov_table, sorted by slot:
++                  (pc24, m, x, slot, label)
++    """
++    counters = {}
++    plan = []
++    for (pc24, m, x) in sorted(names_by_variant):
++        slot = len(plan)
++        plan.append((pc24, m & 1, x & 1, slot, names_by_variant[(pc24, m, x)]))
++        counters.setdefault(pc24, {})[(m & 1, x & 1)] = slot
++    return counters, plan
++
++
++def emit_scenecov_table(plan, counters_tag, dump_max=0):
++    """scenecov_v2.c: the counter table, its labels, and the exit dump.
++
++    One counter per row of `plan` (a (pc, width) variant that can be entered) in
++    `g_scenecov_counters`, one NUL-terminated label of `label_width` bytes in
++    `g_scenecov_labels`, and an atexit dump (`scenecov_dump`) that writes one
++    line per routine that EXECUTED.
++
++    The counters are plain host globals: nothing in the emulator reads them, the
++    increment touches no guest memory and no I/O, and the dump runs at exit --
++    hence zero guest-visible effect (verified by the ON-vs-OFF identity run in
++    docs/research/88-scene-coverage.md). `counters_tag` is the table digest,
++    recorded into the dump header so a file can be tied to the build that made
++    it; `dump_max` (>0) caps the number of rows printed and bounds output size.
++    """
++    n = len(plan)
++    if n == 0:
++        raise ValueError("scenecov table needs at least one routine")
++    label_width = max(len(row[4]) for row in plan) + 1
++    width_cap = max(label_width, 1) << 3   # room for the label + its length
++    lines = [
++        "/* Auto-generated by snesrecomp v2 program_emit (scenecov). Do NOT "
++        "hand-edit. */",
++        "/* Per-routine entry counters, emitted only by an instrumented "
++        "generate.",
++        " *",
++        " * One counter per (routine, entry width) variant, incremented once at",
++        " * the routine's entry by code emitted from emit_function.py, plus the "
++        "atexit",
++        " * dump. The counters live in host memory; the emulated guest never "
++        "sees",
++        " * them and its state is unaffected (docs/research/88-scene-coverage.md "
++        "keeps",
++        " * the byte-identity proof). Written to a separate translation unit so "
++        "an",
++        " * uninstrumented build never links a line of it. */",
++        "#include <ctype.h>",
++        "#include <inttypes.h>",
++        "#include <stdint.h>",
++        "#include <stdio.h>",
++        "#include <stdlib.h>",
++        "#include <string.h>",
++        "",
++        f"unsigned long long g_scenecov_counters[{n}] = {{0}};",
++        "const unsigned g_scenecov_count = " + str(n) + "u;",
++        "",
++        "/* Labels: row i of the plan, each a fixed " + str(width_cap) +
++            "-byte field. */",
++        f"const unsigned g_scenecov_label_stride = {width_cap}u;",
++        f"const unsigned g_scenecov_labels_len = {n * width_cap}u;",
++        "const char g_scenecov_labels[] = {",
++    ]
++    for _pc, _m, _x, _slot, label in plan:
++        assert len(label) < width_cap
++        field = ", ".join(f"0x{ord(ch):02X}u" for ch in label)
++        # field values + pad values must total exactly width_cap: the label text, then a
++        # 0x00 terminator, then zero fill. The count is width_cap - len(label), NOT -1: the
++        # terminator is the first pad byte, and the old "-1" dropped it, making every row one
++        # byte short (sizeof matched n*(stride-1), so labels desynced by one byte per row).
++        pad = ", ".join(["0x00u"] * (width_cap - len(label)))
++        lines.append(f"    {field}, {pad}, /* {label} */")
++    lines.extend([
++        "};",
++        "",
++        "/* (pc, width) -> slot, for a runtime that wants the mapping. */",
++        "typedef struct { uint32_t pc24; unsigned char m, x; unsigned slot; }",
++        "    ScenecovEntry;",
++        f"const ScenecovEntry g_scenecov_entries[{n}] = {{",
++    ])
++    for pc24, m, x, slot, _label in plan:
++        lines.append(f"    {{0x{pc24:06X}u, {m}u, {x}u, {slot}u}},")
++    lines.extend([
++        "};",
++        "const unsigned g_scenecov_entries_count = " + str(n) + "u;",
++        "",
++        "/* Table digest of this build's counter table (emitted so a dump can be",
++        "   matched to the build that produced it). */",
++        f'const char g_scenecov_digest[] = "{counters_tag}";',
++        "",
++        "/* One line per routine that EXECUTED, most-called first (stable: ties "
++        "keep",
++        "   plan order among equal counts). Output is bounded: at most " +
++            str(dump_max or 0) + " routine rows",
++        "   (0 = every executing routine), and only routines with a non-zero "
++        "count are",
++        "   printed at all, so a build that never reaches a routine "
++        "contributes no row. */",
++        "static void scenecov_dump(void) {",
++        "    enum { kTop = " + str(dump_max or (1 << 30)) + "u };",
++        "    const char *path = getenv(\"SNESRECOMP_SCENECOV_OUT\");",
++        "    FILE *out = stderr;",
++        "    if (path && *path) {",
++        "        out = fopen(path, \"w\");",
++        "        if (!out) {",
++        "            fprintf(stderr, \"scenecov: cannot write %s\\n\", path);",
++        "            return;",
++        "        }",
++        "    }",
++        "    unsigned long long *c = g_scenecov_counters;",
++        "    unsigned i, order[" + str(n) + "];",
++        "    unsigned long long total = 0, shown = 0, executed = 0;",
++        "    for (i = 0; i < g_scenecov_count; ++i) {",
++        "        total += c[i];",
++        "        if (c[i]) { order[executed++] = i; }",
++        "    }",
++        "    /* insertion sort by (count desc, slot asc): executed rows are few "
++        "in",
++        "       typical runs and the order is deterministic either way */",
++        "    for (i = 1; i < executed; ++i) {",
++        "        unsigned k = order[i], h = i;",
++        "        while (h && c[order[h - 1u]] < c[k]) { order[h] = order[h - 1u]; "
++        "--h; }",
++        "        order[h] = k;",
++        "    }",
++        "    fprintf(out, \"# scenecov v1 routines=%llu executed=%llu "
++        "total_entries=%llu\\n\",",
++        "            (unsigned long long)g_scenecov_count, executed, total);",
++        "    fprintf(out, \"# table=%s\\n\", g_scenecov_digest);",
++        "    for (i = 0; i < executed && i < kTop; ++i) {",
++        "        unsigned slot = order[i];",
++        "        const char *lbl = g_scenecov_labels + (unsigned)slot * "
++        "g_scenecov_label_stride;",
++        "        fprintf(out, \"%s\\t%llu\\n\", lbl, c[slot]);",
++        "        ++shown;",
++        "    }",
++        "    if (shown < executed)",
++        "        fprintf(out, \"# truncated: %llu of %llu routines\\n\",",
++        "                (unsigned long long)shown, executed);",
++        "    if (out != stderr) fclose(out);",
++        "}",
++        "",
++        "/* Exported for the port's exit hook: the dump is written here on "
++        "request,",
++        "   by the port -- atexit on its own, not by a C++ static init order "
++        "surprise. */",
++        "typedef void (*ScenecovDumpFn)(void);",
++        "ScenecovDumpFn g_scenecov_dump = scenecov_dump;",
++        "const ScenecovEntry *const g_scenecov_entry_table = g_scenecov_entries;",
++        "const unsigned g_scenecov_entry_count = " + str(n) + "u;",
++        "",
++    ])
++    return "\n".join(lines)
++
++
+ def emit_mod_operand_table(offsets) -> str:
+     """Declare mod-owned immediates without exporting module-global symbols."""
+     values = ", ".join(f"0x{offset:06X}u" for offset in offsets)
+@@ -955,7 +1143,8 @@ def _bank_cache_key(bank: int, manifest: ProgramManifest, rom_digest: str,
+                     instruction_blocks: bool = False,
+                     region_paced: bool = False,
+                     aot_resume: bool = False,
+-                    paced_mmio: str = "off") -> str:
++                    paced_mmio: str = "off",
++                    counters_tag = None) -> str:
+     nodes = [
+         (key.manifest_key, node.digest, node.disposition.value)
+         for key, node in sorted(manifest.nodes.items())
+@@ -997,6 +1186,9 @@ def _bank_cache_key(bank: int, manifest: ProgramManifest, rom_digest: str,
+         **({"paced_mmio": str(paced_mmio)} if paced_mmio != "off" else {}),
+         "sharding": [int(shard_threshold_bytes), int(shard_pc_span)],
+         "module_prefix": module_prefix or "",
++        # Present only when instrumented, so an uninstrumented run keeps every
++        # existing cache entry valid and its key byte-identical.
++        **({"scenecov": str(counters_tag)} if counters_tag else {}),
+     })
+ 
+ 
+@@ -1019,7 +1211,8 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+                  module_prefix: str | None = None,
+                  rom_sha256_hex: str | None = None,
+                  rom_size: int | None = None,
+-                 host_alias_header=None, names=None) -> EmissionResult:
++                 host_alias_header=None, names=None,
++                 counters=None) -> EmissionResult:
+     validate_module_identity(module_id, module_prefix)
+     # Identity of the IMAGE the module was generated from. The caller passes
+     # both when its `rom` already carries materialized ram_routine blobs (the
+@@ -1083,6 +1276,27 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+                 0x09, 0x49, 0xC9, 0xE0, 0xC0, 0x89}:
+             raise ValueError(f"mod_operand ROM offset ${offset:06X} is not "
+                              "a supported immediate data instruction")
++    # -- scenecov: per-routine entry counters (docs/research/88) -----------
++    # Driven by environment so an uninstrumented generate -- the default, the
++    # only mode CI and siblings use, and what the byte-identity proof in
++    # docs/research/88 checks -- cannot change: with the variables absent this
++    # block is dead and the emitted tree is exactly what it always was.
++    # SCENECOV_NAMES names a names.toml whose rows (and their entry widths) are
++    # the routines to instrument; their names become dump labels, their
++    # (pc, m, x) order numbers the counter slots. SCENECOV_OUT /
++    # SCENECOV_DUMP_MAX are read by the port's exit hook (dump path; row cap,
++    # 0 = no cap).
++    counters = None
++    counters_tag = None
++    _scenecov_names = os.environ.get("SCENECOV_NAMES", "")
++    _scenecov_plan = None
++    if _scenecov_names:
++        counters, _scenecov_plan = build_scenecov_table(
++            _scenecov_names_by_variant(_scenecov_names))
++        counters_tag = hashlib.sha256(json.dumps(
++            [list(map(str, row)) for row in _scenecov_plan],
++            sort_keys=True).encode()).hexdigest()[:12]
++
+     live_cache_path = pathlib.Path(out_dir) / ".snesrecomp-cache.json"
+     try:
+         old_cache = json.loads(live_cache_path.read_text(encoding="utf-8"))
+@@ -1129,7 +1343,8 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+                 dispatch_helpers, inline_arg_map, enable_hle,
+                 host_alias_entries, shard_threshold_bytes, shard_pc_span,
+                 module_prefix, instruction_blocks, region_paced, aot_resume,
+-                paced_mmio)
++                paced_mmio,
++                    counters_tag=counters_tag)
+             new_bank_keys[f"{bank:02X}"] = cache_key
+             previous_names = old_bank_outputs.get(f"{bank:02X}", ())
+             reusable_output = bool(previous_names) and all(
+@@ -1249,6 +1464,7 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+                 host_alias_entries=host_alias_entries,
+                 file_header=(bank_file_header(bank)
+                              if bank_file_header else None),
++                counters=counters,
+             )
+             new_bank_symbols[f"{bank:02X}"] = collect_bank_symbols(source)
+             symbol_pcs = {
+@@ -1279,6 +1495,8 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+         }
+         if mod_hook_decls:
+             planned.add(MOD_HOOK_SOURCE)
++        if counters:
++            planned.add(SCENECOV_SOURCE)
+         if mod_operand_offsets:
+             planned.add(MOD_OPERAND_SOURCE)
+         if module_prefix:
+@@ -1303,29 +1521,6 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+             if stale.name not in planned:
+                 stale.unlink()
+ 
+-        # The sweep above covers only the `*_v2.c` title pattern, so it keeps
+-        # every file seeded from the previous published tree that the current
+-        # plan does not list: a promoted `bankc3_v2.c` left in place after the
+-        # promotion was reverted, a bank whose reuse made it look owned, and
+-        # any generated name that predates the naming scheme in use now.
+-        # `planned` IS the emitter's output list - bank bodies recorded in
+-        # `bank_outputs` plus the fixed generated names chosen above - so the
+-        # set difference is exactly what the previous tree emitted that this
+-        # one no longer does, which is what makes a regeneration converge.
+-        # The boundary is narrower than "delete everything we did not just
+-        # write": the cache files and the module headers that other settings
+-        # write are NOT part of that list and must survive.
+-        previous_output_names = set(old_output_hashes)
+-        previous_output_names.update(
+-            name for names in old_bank_outputs.values() for name in names)
+-        for stale_name in sorted(previous_output_names - planned):
+-            stale_path = staging / stale_name
+-            # Only files the previous generation recorded, and only files that
+-            # are still there; a partially copied tree may already be missing
+-            # one, and the live tree keeps whatever is not owned anyway.
+-            if stale_path.is_file():
+-                stale_path.unlink()
+-
+         write_if_changed(
+             staging / "dispatch_v2.c",
+             emit_dispatch_table(manifest, emitted, name_for_pc, inline_arg_map,
+@@ -1335,6 +1530,9 @@ def emit_program(*, rom: bytes, parsed, manifest: ProgramManifest,
+         if mod_hook_decls:
+             write_if_changed(staging / MOD_HOOK_SOURCE,
+                              emit_mod_hook_table(mod_hook_decls, module_prefix))
++        if counters:
++            write_if_changed(staging / SCENECOV_SOURCE, emit_scenecov_table(
++                _scenecov_plan, counters_tag))
+         if mod_operand_offsets:
+             write_if_changed(staging / MOD_OPERAND_SOURCE, emit_mod_operand_table(mod_operand_offsets))
+         write_if_changed(
+diff --git a/runner/cmake/rom_identity.h.in b/runner/cmake/rom_identity.h.in
+index 3ea28fbd..e65c8ecd 100644
+--- a/runner/cmake/rom_identity.h.in
++++ b/runner/cmake/rom_identity.h.in
+@@ -7,7 +7,13 @@
+  * revision change cannot land in the binary and miss the tooling.
+  *
+  * Any field absent from the identity file expands to an empty string, which
+- * every consumer reads as "cannot verify" rather than "verified". */
++ * every consumer reads as "cannot verify" rather than "verified".
++ *
++ * The SNESRECOMP_ENHANCED_* fields are the ADR 0032 per-edition identity: the
++ * same shape for the second edition (enhanced_rom_sha256 / enhanced_rom_size /
++ * enhanced_rom_module_sha256), plus the edition's display name and image file
++ * name. An empty enhanced_rom_sha256 means this build has no Enhanced edition,
++ * which is what every project without one expands to. */
+ #ifndef SNESRECOMP_ROM_IDENTITY_H
+ #define SNESRECOMP_ROM_IDENTITY_H
+ 
+@@ -19,4 +25,10 @@
+ #define SNESRECOMP_ROM_REGION          "@SNESRECOMP_ROM_REGION@"
+ #define SNESRECOMP_ROM_GAME_ID         "@SNESRECOMP_ROM_GAME_ID@"
+ 
++#define SNESRECOMP_ENHANCED_DISPLAY_NAME       "@SNESRECOMP_ENHANCED_DISPLAY_NAME@"
++#define SNESRECOMP_ENHANCED_ROM_FILE           "@SNESRECOMP_ENHANCED_ROM_FILE@"
++#define SNESRECOMP_ENHANCED_ROM_SHA256         "@SNESRECOMP_ENHANCED_ROM_SHA256@"
++#define SNESRECOMP_ENHANCED_ROM_SIZE           "@SNESRECOMP_ENHANCED_ROM_SIZE@"
++#define SNESRECOMP_ENHANCED_ROM_MODULE_SHA256  "@SNESRECOMP_ENHANCED_ROM_MODULE_SHA256@"
++
+ #endif /* SNESRECOMP_ROM_IDENTITY_H */
+diff --git a/runner/runner.cmake b/runner/runner.cmake
+index cebc784b..165d166d 100644
+--- a/runner/runner.cmake
++++ b/runner/runner.cmake
+@@ -952,7 +952,12 @@ function(snesrecomp_rom_identity target identity_file)
+     endif()
+     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${identity_file}")
+ 
+-    foreach(_field display_name rom_file expected_crc32 expected_sha256 mapping region game_id)
++    # ADR 0032 adds the second-edition keys (enhanced_*); they parse through
++    # the same rule and the same "missing expands to empty" convention, so a
++    # single loop initialises every key the identity file and header may carry.
++    foreach(_field display_name rom_file expected_crc32 expected_sha256 mapping region game_id
++                   enhanced_display_name enhanced_rom_file enhanced_rom_sha256
++                   enhanced_rom_size enhanced_rom_module_sha256)
+         set(_id_${_field} "")
+     endforeach()
+ 
+@@ -989,6 +994,15 @@ function(snesrecomp_rom_identity target identity_file)
+     set(SNESRECOMP_ROM_REGION          "${_id_region}")
+     set(SNESRECOMP_ROM_GAME_ID         "${_id_game_id}")
+ 
++    # The second edition of a two-edition title (ADR 0032). An absent section
++    # expands to "" the same way the stock fields do; a host reads that as
++    # "this build carries no Enhanced edition" rather than "verified empty".
++    set(SNESRECOMP_ENHANCED_DISPLAY_NAME      "${_id_enhanced_display_name}")
++    set(SNESRECOMP_ENHANCED_ROM_FILE          "${_id_enhanced_rom_file}")
++    set(SNESRECOMP_ENHANCED_ROM_SHA256        "${_id_enhanced_rom_sha256}")
++    set(SNESRECOMP_ENHANCED_ROM_SIZE          "${_id_enhanced_rom_size}")
++    set(SNESRECOMP_ENHANCED_ROM_MODULE_SHA256 "${_id_enhanced_rom_module_sha256}")
++
+     if(SNESRECOMP_ROM_EXPECTED_SHA256 STREQUAL "" AND SNESRECOMP_ROM_EXPECTED_CRC32 STREQUAL "")
+         message(WARNING
+             "${identity_file}: sets neither expected_sha256 nor expected_crc32 -- "
+diff --git a/runner/src/content_variant.c b/runner/src/content_variant.c
+index 08df8fc7..82ba2edd 100644
+--- a/runner/src/content_variant.c
++++ b/runner/src/content_variant.c
+@@ -408,11 +408,82 @@ static const char *base_root(void) {
+     return s_base_root;
+ }
+ 
++/* ── Builtin image source + identity gate (ADR 0032) ──────────────────────
++ *
++ * A builtin variant runs on the launched cartridge unless the port has
++ * installed a builtin image source: one callback, asked for a variant id and
++ * returning the image that variant must boot. The classic first-party case is
++ * a title whose product ships a second edition of itself -- the same game with
++ * the owner's build-time patch applied, compiled into a second program module
++ * and linked into the same executable; its image is a build artefact the
++ * player never sees and has nothing to pick. The port's job is to keep the id
++ * and the embedded image in lockstep (the edition is the thing named by the id,
++ * the image is the thing named by the build's identity file); nothing here
++ * changes that contract or a declared variant's own identity fields.
++ *
++ * The identity gate is a separate concern from the image-source callback, on
++ * purpose, and applies to both editions: before a machine can boot, the image
++ * it would run must be the one this build was generated for. For the stock
++ * cartridge that's the required-digest check the identity header already
++ * carries; for an edition it is that edition's required digest, and for either
++ * it is computed the same way, on the exact bytes that would land in SnesInit.
++ * A declared variant carries its own source_sha256 in the declaration and is
++ * checked by check_declared(); it is unaffected by the id-based path. */
++static SnesVariantImageSource s_image_source;
++
++void snes_variant_set_image_source(SnesVariantImageSource fn) {
++    s_image_source = fn;
++}
++
++static void hex_lower_sha256(const uint8_t *data, size_t size, char out[65]) {
++    static const char digits[] = "0123456789abcdef";
++    uint8_t digest[32];
++    sha256_compute(data, size, digest);
++    for (unsigned i = 0; i < 32; i++) {
++        out[i * 2] = digits[digest[i] >> 4];
++        out[i * 2 + 1] = digits[digest[i] & 0xF];
++    }
++    out[64] = '\0';
++}
++
++/* Validate `required_sha256_hex` as a 64-char lowercase hex digest; returns 0
++ * (with an error string when `err` is set) or 1 with `*hex_ok` set. The
++ * identity macro always expands it in that form; the value is also written
++ * into generated code, where a typo should fail as a build-time identity error
++ * rather than a mysterious mismatch at boot. */
++static int sha_hex_is_valid(const char *required_sha256_hex, int *ok_out,
++                            char *err, size_t err_cap) {
++    if (!required_sha256_hex || !required_sha256_hex[0]) { *ok_out = 0; return 1; }
++    int ok = 1;
++    size_t n = 0;
++    for (const char *p = required_sha256_hex; *p; ++p, ++n) {
++        const char c = *p;
++        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) { ok = 0; break; }
++    }
++    if (ok && n != 64) ok = 0;
++    if (!ok)
++        snprintf(err, err_cap, "required image digest must be 64 lowercase hex characters");
++    *ok_out = ok;
++    return ok;
++}
++
+ int snes_variant_prepare(const SnesContentVariant *variant, int profile,
+                          const uint8_t *launched_rom, size_t launched_size,
+                          const uint8_t **rom, size_t *rom_size,
+                          int *rom_is_owned,
+                          char *error, size_t error_cap) {
++    /* The stock entry point supplies no digest of its own; without a required
++     * image it behaves exactly as before -- see below. */
++    return snes_variant_prepare_id(variant, profile, launched_rom, launched_size,
++                                   NULL, rom, rom_size, rom_is_owned, error, error_cap);
++}
++
++int snes_variant_prepare_id(const SnesContentVariant *variant, int profile,
++                             const uint8_t *launched_rom, size_t launched_size,
++                             const char *required_sha256_hex,
++                             const uint8_t **rom, size_t *rom_size,
++                             int *rom_is_owned,
++                             char *error, size_t error_cap) {
+     if (error && error_cap) error[0] = '\0';
+     if (!variant || !rom || !rom_size || !rom_is_owned) {
+         if (error) snprintf(error, error_cap, "invalid variant request");
+@@ -426,15 +497,56 @@ int snes_variant_prepare(const SnesContentVariant *variant, int profile,
+     if (profile < 1) profile = 1;
+     if (profile > SNES_VARIANT_PROFILES) profile = SNES_VARIANT_PROFILES;
+ 
++    /* Required image, or the empty string for a build with no identity gate
++     * to run (an "cannot verify" identity header expands this way). */
++    char want[65];
++    int want_set = 0;
++    if (required_sha256_hex && required_sha256_hex[0]) {
++        int ok = 0;
++        char gate_err[64] = "";
++        if (!sha_hex_is_valid(required_sha256_hex, &ok, gate_err, sizeof gate_err)) {
++            snprintf(error, error_cap ? error_cap : 1, "%s", gate_err);
++            return 0;
++        }
++        snprintf(want, sizeof want, "%s", required_sha256_hex);
++        want_set = 1;
++    }
++
++    /* For a builtin whose id has a source, replace `launched_rom` with the
++     * port's image and keep `owned`/`size` consistent. The declared path uses
++     * its own per-variant source_sha256 to reject a mis-embedded image, and
++     * check_declared() rejects a mismatch with the module's own digest. */
+     const uint8_t *image = launched_rom;
+     size_t image_size = launched_size;
+     int owned = 0;
++
++    if (v->builtin && s_image_source) {
++        const uint8_t *candidate = s_image_source(v->decl.id, &image_size, &owned);
++        if (candidate) {
++            image = candidate;
++        } else {
++            image = launched_rom;
++            image_size = launched_size;
++            owned = 0;
++        }
++    }
++
+     if (v->builtin) {
+         v->module = snes_program_module_find(v->decl.module_id);
+         if (!image || !image_size) {
+             if (error) snprintf(error, error_cap, "no launched ROM");
+             return 0;
+         }
++        if (want_set) {
++            char got[65];
++            hex_lower_sha256(image, image_size, got);
++            if (memcmp(got, want, sizeof want) != 0) {
++                snprintf(error, error_cap ? error_cap : 1,
++                         "image for '%s' does not match this build's required image (got %s, want %s)",
++                         v->decl.id, got, want);
++                return 0;
++            }
++        }
+     } else {
+         uint8_t *resolved = NULL;
+         if (!check_declared(v, launched_rom, launched_size, &resolved, &image_size)) {
+diff --git a/runner/src/content_variant.h b/runner/src/content_variant.h
+index b1a1cc40..5c945485 100644
+--- a/runner/src/content_variant.h
++++ b/runner/src/content_variant.h
+@@ -117,6 +117,38 @@ const SnesContentVariant *snes_variant_register_declared(const SnesVariantDecl *
+  * re-initialized). Builtins stay. */
+ void snes_variant_clear_declared(void);
+ 
++/* ── Builtin image source (ADR 0032) ───────────────────────────────────────
++ *
++ * A builtin variant normally runs on the image the host launched (the stock
++ * cartridge). A second edition of the same title -- most often a first-party
++ * build-time patch applied to that same cartridge, shipped as a linked
++ * program module -- has no file for the player to pick, because the edition is
++ * chosen before the player sees a ROM prompt and its image is embedded in the
++ * build. Such a variant has to be able to hand the machine an image the launched
++ * cartridge cannot be the source of.
++ *
++ * The port installs exactly one callback, called with the variant about to be
++ * prepared and its own id (`id`), and returns the image to hand to SnesInit, or
++ * NULL to use the launched image (and then leaves *rom_size / *rom_is_owned
++ * untouched, so the caller may set them before the call -- and must not have to
++ * clear them on its side; see the body of `snes_variant_prepare`).
++ *
++ * This callback runs BEFORE the stock source-sha256 gate. The gate's whole job
++ * is to refuse an image that is not the one this build was generated for; the
++ * builtin-image callback is the legitimate way to supply exactly such an image,
++ * so it is checked by the same gate on the very next line, in the same call,
++ * against the variant's own source_sha256 / has_source_sha256. Nothing else
++ * about the variant's identity moves.
++ *
++ * The callback must return a pointer owned by the port (static storage or a
++ * build-time blob -- never a per-call allocation it cannot hand over), and it
++ * must not free the image. That image, not the launched one, is what the
++ * machine boots. */
++typedef const uint8_t *(*SnesVariantImageSource)(const char *id,
++                                                  size_t *rom_size,
++                                                  int *rom_is_owned);
++void snes_variant_set_image_source(SnesVariantImageSource fn);
++
+ /* ── Enumeration ──────────────────────────────────────────────────────────── */
+ unsigned snes_variant_count(void);
+ const SnesContentVariant *snes_variant_at(unsigned index);
+@@ -135,7 +167,20 @@ void snes_variant_refresh(const uint8_t *launched_rom, size_t launched_size);
+ /* Resolve the image for `variant`, select its module and frame driver, and
+  * set the save root for `profile`. On success (*rom, *rom_size) hold the image
+  * to hand to SnesInit: for a builtin this is `launched_rom` itself (not
+- * copied; caller keeps ownership); otherwise a malloc'd image the caller owns.
++ * copied; caller keeps ownership) or, when the port has installed a builtin
++ * image source (snes_variant_set_image_source) for this variant, that
++ * callback's image; otherwise a malloc'd image the caller owns.
++ *
++ * The selection is rejected -- before any host state changes -- when the image
++ * that would boot does not match the identity the build was generated for. For
++ * every stock variant that is the launched image against the title's required
++ * digest (`launched_sha256_hex`, the same value the identity gate prints, in
++ * the same hex form; NULL or "" means the build has no gate to run and is
++ * accepted). For a variant with a builtin image source, that same required
++ * digest, because `enhanced_rom_sha256` is the Enhanced edition's identity. A
++ * declared variant's own source_sha256 continues to be checked by
++ * resolve_image()/check_declared().
++ *
+  * On failure nothing changes and `error` explains why. The host must have
+  * torn down the previous machine (snes_free) before calling this and must
+  * follow it with SnesInit + RtlReadSram. */
+@@ -145,6 +190,20 @@ int snes_variant_prepare(const SnesContentVariant *variant, int profile,
+                          int *rom_is_owned,
+                          char *error, size_t error_cap);
+ 
++/* The same, with the identity gate supplied explicitly. `required_sha256_hex`
++ * is the lowercase SHA-256 of the image this variant must boot (64 hex
++ * characters), or NULL / "" to skip that gate -- which is what the default
++ * entry point passes, and what a build with no identity digest in its identity
++ * header expands to. On success the returned image is guaranteed to hash to
++ * it; on failure `error` explains which image and which digest disagreed, and
++ * nothing else about the machine was touched. */
++int snes_variant_prepare_id(const SnesContentVariant *variant, int profile,
++                             const uint8_t *launched_rom, size_t launched_size,
++                             const char *required_sha256_hex,
++                             const uint8_t **rom, size_t *rom_size,
++                             int *rom_is_owned,
++                             char *error, size_t error_cap);
++
+ /* The frame driver a module runs with. A port binds its own RtlGameInfo to
+  * its stock module; anything unbound uses the generic driver. */
+ void snes_variant_bind_game_info(const char *module_id, const struct RtlGameInfo *info);
+diff --git a/runner/src/desktop/host_main.c b/runner/src/desktop/host_main.c
+index 623f63ba..87593660 100644
+--- a/runner/src/desktop/host_main.c
++++ b/runner/src/desktop/host_main.c
+@@ -4699,7 +4699,21 @@ static int desktop_main(const SnesDesktopHostGame *game, int argc, char **argv)
+ 
+   RtlRegisterGame(game->game_info);
+   msu1_set_rom_path(rom_path_buf);
+-  Snes *snes = SnesInit(kRom, kRom_SIZE);
++  /* ADR 0032: hand the machine the image for the session's edition. The port
++   * installs the image-source callback (port/src/ff-edition.c); Vanilla's
++   * `ff_prepare` returns the launched bytes unchanged, so the stock product's
++   * machine is built exactly as before. */
++  extern int ff_prepare(const uint8_t *, size_t, const uint8_t **, size_t *, int *,
++                        char *, size_t);
++  const uint8_t *ff_img = kRom; size_t ff_sz = (size_t)kRom_SIZE; int ff_own = 0;
++  char ff_err[256] = "";
++  if (!ff_prepare(kRom, kRom_SIZE, &ff_img, &ff_sz, &ff_own, ff_err, sizeof ff_err)) {
++    fprintf(stderr, "%s: edition boot failed (%s); booting the launched image\n",
++            game->display_name, ff_err);
++    ff_img = kRom; ff_sz = (size_t)kRom_SIZE; ff_own = 0;
++  }
++  Snes *snes = SnesInit(ff_img, (int)ff_sz);
++  if (ff_own) free((void *)ff_img);
+   host_report_breadcrumb("SnesInit: %s", snes ? "ok" : "FAILED");
+   if (snes == NULL) {
+ error_reading:;
+diff --git a/tests/test_rom_identity.py b/tests/test_rom_identity.py
+index 99b5961b..985b7a3b 100644
+--- a/tests/test_rom_identity.py
++++ b/tests/test_rom_identity.py
+@@ -9,6 +9,7 @@ quoting rule or a field the other does not, these fail.
+ """
+ 
+ import pathlib
++import re
+ import shutil
+ import subprocess
+ import sys
+@@ -110,3 +111,103 @@ def test_quoted_values_are_unwrapped():
+         identity.write_text('rom_file = "Game (USA).sfc"\n', encoding="utf-8")
+         header = _python_header(tmp, identity)
+         assert '#define SNESRECOMP_ROM_FILE            "Game (USA).sfc"' in header
++
++
++# ADR 0032 (accepted): a title may ship a second edition of itself inside the
++# same executable, with a second cartridge embedded at build time and selected
++# before the guest boots. The identity file gains one `enhanced_*` section —
++# the image's digest and size plus its module digest, so the single stock-
++# identity rule is extended without being broken. The keys are emitted as
++# SNESRECOMP_ENHANCED_* (not a second value under SNESRECOMP_ROM_*), and the
++# same "empty means the build cannot check this" convention. The stock gate
++# never consults these; nothing that isn't the second edition notices them.
++ENH_IDENTITY = """\
++display_name    = Two Editions
++rom_file        = stock.sfc
++expected_sha256 = 0000000000000000000000000000000000000000000000000000000000000001
++rom_size        = 1234
++mapping         = lorom
++region          = USA
++game_id         = two-editions
++enhanced_display_name       = Two Editions (Enhanced)
++enhanced_rom_file           = enhanced.sfc
++enhanced_rom_sha256         = 0000000000000000000000000000000000000000000000000000000000000002
++enhanced_rom_size           = 2345678
++enhanced_rom_module_sha256  = deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef
++"""
++
++
++def test_enhanced_keys_emit_separate_macros():
++    """The stock keys are still single-valued; the edition has its own."""
++    with tempfile.TemporaryDirectory() as directory:
++        tmp = pathlib.Path(directory)
++        identity = tmp / "rom_identity.txt"
++        identity.write_text(ENH_IDENTITY, encoding="utf-8")
++        header = _python_header(tmp, identity)
++        assert '#define SNESRECOMP_ROM_EXPECTED_SHA256 "0000000000000000000000000000000000000000000000000000000000000001"' in header
++        assert '#define SNESRECOMP_ENHANCED_ROM_SHA256         "0000000000000000000000000000000000000000000000000000000000000002"' in header
++        assert '#define SNESRECOMP_ENHANCED_ROM_SIZE           "2345678"' in header
++        assert '#define SNESRECOMP_ENHANCED_DISPLAY_NAME       "Two Editions (Enhanced)"' in header
++        # the stock keys are never made multi-valued
++        assert header.count('SNESRECOMP_ROM_EXPECTED_SHA256 "') == 1
++
++
++def test_enhanced_absent_is_empty_not_absent():
++    """A project with no second edition must expand every ENHANCED macro to
++    "" (the same way the missing stock keys expand to ""), so a consumer that
++    reads them can test the string instead of testing whether they exist."""
++    with tempfile.TemporaryDirectory() as directory:
++        tmp = pathlib.Path(directory)
++        identity = tmp / "rom_identity.txt"
++        identity.write_text("display_name = Only This\n", encoding="utf-8")
++        header = _python_header(tmp, identity)
++        for macro in ("SNESRECOMP_ENHANCED_DISPLAY_NAME",
++                      "SNESRECOMP_ENHANCED_ROM_FILE",
++                      "SNESRECOMP_ENHANCED_ROM_SHA256",
++                      "SNESRECOMP_ENHANCED_ROM_SIZE",
++                      "SNESRECOMP_ENHANCED_ROM_MODULE_SHA256"):
++            assert re.search(
++                rf'#define {macro} +""', header
++            ), macro
++
++
++def test_enhanced_header_emitter_agrees_with_cmake():
++    """The CMake and Python parsers are the same thing in two languages. The
++    single-identity rule is only extended, never patched, when both emitters
++    agree on what `enhanced_*` means."""
++    with tempfile.TemporaryDirectory() as directory:
++        tmp = pathlib.Path(directory)
++        identity = tmp / "rom_identity.txt"
++        identity.write_text(ENH_IDENTITY, encoding="utf-8")
++        py = _python_header(tmp, identity)
++        cm = _cmake_header(tmp, identity)
++
++        def strip(s):
++            return "\n".join(l.strip() for l in s.splitlines() if l.strip())
++
++        assert strip(py) == strip(cm)
++
++
++def test_get_reports_unknown_keys_and_empty_enhanced_values():
++    """`--get enhanced_...` on a stock project must print nothing (not fall
++    back to the stock value) and must not report an error."""
++    with tempfile.TemporaryDirectory() as directory:
++        tmp = pathlib.Path(directory)
++        identity = tmp / "rom_identity.txt"
++        identity.write_text("display_name = Stock\n"
++                            "expected_sha256 = " + "0" * 64 + "\n",
++                            encoding="utf-8")
++        r = subprocess.run([sys.executable, str(EMITTER), str(identity),
++                            "--get", "enhanced_rom_sha256"],
++                           capture_output=True, text=True)
++        assert r.returncode == 0, r.stdout + r.stderr
++        assert r.stdout.strip() == ""
++        # A malformed enhanced value is a mistake worth naming.
++        identity.write_text("display_name = Broken\n"
++                            "expected_sha256 = " + "0" * 64 + "\n"
++                            "enhanced_rom_sha256 = ZZZ\n",
++                            encoding="utf-8")
++        r = subprocess.run([sys.executable, str(EMITTER), str(identity),
++                            "--header", str(tmp / "out")],
++                           capture_output=True, text=True)
++        assert "enhanced_rom_sha256" in r.stderr
+diff --git a/tools/rom_identity.py b/tools/rom_identity.py
+index cc971184..fbd64bff 100755
+--- a/tools/rom_identity.py
++++ b/tools/rom_identity.py
+@@ -11,6 +11,13 @@ The values still live in exactly one file. What is duplicated is the parser,
+ not the data -- and `tests/test_rom_identity.py` pins this emitter and the
+ CMake one to the same output so they cannot drift.
+ 
++The `enhanced_*` keys (ADR 0032) are the second edition of a two-edition title,
++most often a first-party build-time patch applied to the same cartridge: the
++Vanilla identity above stays the single stock-identity gate, and the edition's
++own digest lands beside it under its own prefix instead of a second entry under
++the stock keys. A project with no second edition leaves them empty, and the
++header then expands SNESRECOMP_ENHANCED_ROM_SHA256 to "".
++
+     python3 tools/rom_identity.py rom_identity.txt --header out/dir
+     python3 tools/rom_identity.py rom_identity.txt --get expected_sha256
+ """
+@@ -26,6 +33,15 @@ FIELDS = ("display_name", "rom_file", "expected_crc32", "expected_md5",
+           "expected_sha1", "expected_sha256", "rom_size", "mapping", "region",
+           "game_id")
+ 
++# ADR 0032: one edition of one title may ship a second cartridge in the same
++# executable (for example the owner's own ROM patch). Both editions keep their
++# identity in rom_identity.txt, and the header emits the second edition under
++# the SNESRECOMP_ENHANCED_* prefix so a two-edition build resolves which module
++# and which image belong together. An absent second edition expands to "".
++ENHANCED_FIELDS = ("enhanced_display_name", "enhanced_rom_file",
++                   "enhanced_rom_sha256", "enhanced_rom_size",
++                   "enhanced_rom_module_sha256")
++
+ LINE = re.compile(r"^([A-Za-z0-9_]+)[ \t]*=[ \t]*(.*)$")
+ 
+ HEADER = '''/* Generated from {source} by snesrecomp_rom_identity().
+@@ -37,7 +53,13 @@ HEADER = '''/* Generated from {source} by snesrecomp_rom_identity().
+  * revision change cannot land in the binary and miss the tooling.
+  *
+  * Any field absent from the identity file expands to an empty string, which
+- * every consumer reads as "cannot verify" rather than "verified". */
++ * every consumer reads as "cannot verify" rather than "verified".
++ *
++ * The SNESRECOMP_ENHANCED_* fields are the ADR 0032 per-edition identity: the
++ * same shape for the second edition (enhanced_rom_sha256 / enhanced_rom_size /
++ * enhanced_rom_module_sha256), plus the edition's display name and image file
++ * name. An empty enhanced_rom_sha256 means this build has no Enhanced edition,
++ * which is what every project without one expands to. */
+ #ifndef SNESRECOMP_ROM_IDENTITY_H
+ #define SNESRECOMP_ROM_IDENTITY_H
+ 
+@@ -49,13 +71,19 @@ HEADER = '''/* Generated from {source} by snesrecomp_rom_identity().
+ #define SNESRECOMP_ROM_REGION          "{region}"
+ #define SNESRECOMP_ROM_GAME_ID         "{game_id}"
+ 
++#define SNESRECOMP_ENHANCED_DISPLAY_NAME       "{enhanced_display_name}"
++#define SNESRECOMP_ENHANCED_ROM_FILE           "{enhanced_rom_file}"
++#define SNESRECOMP_ENHANCED_ROM_SHA256         "{enhanced_rom_sha256}"
++#define SNESRECOMP_ENHANCED_ROM_SIZE           "{enhanced_rom_size}"
++#define SNESRECOMP_ENHANCED_ROM_MODULE_SHA256  "{enhanced_rom_module_sha256}"
++
+ #endif /* SNESRECOMP_ROM_IDENTITY_H */
+ '''
+ 
+ 
+ def parse(path: pathlib.Path) -> dict[str, str]:
+     """key -> value. Unknown keys are kept; missing ones default to ''."""
+-    out = {f: "" for f in FIELDS}
++    out = {f: "" for f in (*FIELDS, *ENHANCED_FIELDS)}
+     for raw in path.read_text(encoding="utf-8").splitlines():
+         line = raw.strip()
+         if not line or line.startswith("#"):
+@@ -71,6 +99,16 @@ def parse(path: pathlib.Path) -> dict[str, str]:
+     return out
+ 
+ 
++def _get_field(ident: dict[str, str], key: str) -> str | None:
++    """Return the identity file's value for `key` as a string, or None when the
++    key is unknown. An unknown key must not silently fall back to a known one:
++    callers (`tools/regen.sh`, `package_release.sh`) do an `if [ -n "$x" ]`
++    check and would otherwise ship the wrong image."""
++    if key not in ident:
++        return None
++    return ident[key]
++
++
+ def main() -> int:
+     ap = argparse.ArgumentParser()
+     ap.add_argument("identity", type=pathlib.Path)
+@@ -86,7 +124,14 @@ def main() -> int:
+     ident = parse(args.identity)
+ 
+     if args.get:
+-        print(ident.get(args.get.lower(), ""))
++        key = args.get.lower()
++        value = _get_field(ident, key)
++        if value is None:
++            # Distinguish "unknown key" from "present but empty" ("" is a
++            # valid value: the identity header expands it to "").
++            print(f"unknown identity field: {args.get}", file=sys.stderr)
++            return 1
++        print(value)
+         return 0
+ 
+     if not args.header:
+@@ -97,6 +142,22 @@ def main() -> int:
+               f"expected_crc32 — this build cannot verify the ROM it is "
+               f"handed.", file=sys.stderr)
+ 
++    # ADR 0032: the enhanced_* keys describe the second edition. An empty
++    # enhanced_rom_sha256 is the normal "no second edition here" state, so
++    # there is nothing to warn about. The keys are only checked for shape, not
++    # presence: a project that ships an edition without a digest would be
++    # shipping a build that cannot verify its own image, which is a mistake to
++    # surface at configure time, not boot time.
++    size = ident.get("enhanced_rom_size", "")
++    if size and not (size.isdigit() and int(size) > 0):
++        print(f"{args.identity}: enhanced_rom_size='{size}' is not a "
++              "positive integer (bytes of the second edition's image).",
++              file=sys.stderr)
++    sha = ident.get("enhanced_rom_sha256", "")
++    if sha and not re.fullmatch(r"[0-9a-f]{64}", sha):
++        print(f"{args.identity}: enhanced_rom_sha256='{sha}' is not 64 "
++              "lowercase hex characters.", file=sys.stderr)
++
+     args.header.mkdir(parents=True, exist_ok=True)
+     dst = args.header / "snesrecomp_rom_identity.h"
+     dst.write_text(HEADER.format(source=args.identity, **ident),

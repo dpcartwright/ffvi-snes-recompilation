@@ -7,7 +7,7 @@ Each round tries several one-minute input segments IN PARALLEL from the current 
 each by NEW (map, party tile) positions visited (WRAM $7E:1F64, 9 bits; src/../notes/field-ram.txt) sampled
 every 300 frames, appends the best, and repeats. The winning route is written as
 <out>.txt (oracle) and <out>.port.txt (port: +212 boot offset, turbo on). Pure tooling: no model
-in the loop; tools/fleet/describe_frames.py (a local vision model) labels each round's end frame.
+in the loop.
 """
 import argparse
 import itertools

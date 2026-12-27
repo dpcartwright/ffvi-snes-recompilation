@@ -1,0 +1,18 @@
+# Boot -> title -> New Game -> opening. Shared grammar: snesref and the recomp host (--script).
+# Timings are first estimates; refine with the frame dumps.
+wait 700
+dump title
+press start 2
+wait 90
+press a 2
+wait 90
+press a 2
+wait 90
+dump after_newgame
+wait 1800
+dump opening_1
+wait 1800
+dump opening_2
+wait 1800
+dump opening_3
+quit

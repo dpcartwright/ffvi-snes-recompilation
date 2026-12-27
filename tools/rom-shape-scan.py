@@ -48,9 +48,9 @@ list of every status note ever written. So the detector requires the dump to sit
 an address, or under a colon-label, or inside a markdown table row: the three prose
 layouts the dumps actually use. That bank line is none of those three -- and inside a
 markdown table it *does* trip the shape and has to be named in the baseline, where
-docs/RELEASE-CURATION.md puts it. This is also why the detector cannot see contiguous
+the development tree's curation record puts it. This is also why the detector cannot see contiguous
 blobs like port/recomp/bank7e.cfg's `ram_routine` payloads at all; no space-run can
-match a contiguous blob. Those are curate-then-gate per docs/RELEASE-CURATION.md.
+match a contiguous blob. Those are curate-then-gate per the development tree's curation record.
 """
 import fnmatch
 import os
@@ -79,7 +79,7 @@ from collections import defaultdict
 # The run must be space/tab separated. Commas are NEVER separators: the only other
 # byte-list layout in this repo is the ram_routine payload in port/recomp/*.cfg,
 # which is a contiguous hex blob that no space-separated run can ever match, and
-# which is handled separately by curate-then-gate (docs/RELEASE-CURATION.md). A run
+# which is handled separately by curate-then-gate (the development tree's curation record). A run
 # across commas would therefore have to be counted in a different gate.
 SELF_SCAN_PATHS = ("tools/rom-shape-scan.py", "tools/no-rom-shapes-excluded")
 MIN_BYTES = 8               # >= 8 two-hex tokens, the shortest real dump is 8

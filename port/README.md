@@ -1,117 +1,39 @@
-# Final Fantasy III Recomp
+# port/
 
-A native recompilation of **Final Fantasy III** (USA), built on
-[snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp).
+The game layer, in the layout of the framework's game template:
 
-Here the game runs as native code: the framework analyses the code and data of
-your own ROM copy, and the executable embeds that content directly — same
-machine, same saves, same bytes in and out.
-
-
-
-> **You must legally own a copy of the game.** No ROM data is distributed with
-> this project, in the repository or in any release. The recompiled C is
-> generated locally from your own copy and is never committed.
-
-## Status
-
-Scaffolded on 2026-12-01 — **not yet a working port.** The layout, build,
-regeneration pipeline, CI, and packaging are wired up; the game does not run
-until the host work in `src/game_rtl.c` is done. See
-[Porting from here](#porting-from-here).
-
-## ROM identity
-
-| | |
+| Path | What |
 |---|---|
-| File | `ff3_us_v1.1.sfc` |
-| Publisher | — |
-| Developer | — |
-| Year | — |
-| Mapping | hirom |
-| Region | USA (North America) |
-| Coprocessor | none |
-| CRC32 | `c0fa0464` |
-| SHA-256 | `10eccc5d2fab81346dd759f6be478dcb682eef981e8d3d662da176e1f9a996bc` |
+| `rom_identity.txt` | The cartridge digests the build and `tools/regen.sh` check |
+| `framework_pins.txt`, `VERSION` | Template scaffolding; the framework pin that counts is `../external.pins` |
+| `recomp/` | Recompiler configuration: `bank*.cfg` (function, exit-width and dispatch directives), `symbols.toml`, `names.toml` (our authored names), `generate.toml` (the generation recipe) |
+| `src/` | Host code: `game_rtl.c` (frame driver and game-specific runtime glue, the movie input hook), `main.c`, `host_contract.c`, `ff-edition.c`, `customization.c`, `gen_stubs.c` |
+| `headless/` | `ff3_headless`, the windowless hash driver (`-DFF3_HEADLESS=ON`) |
+| `cosim/` | The framework's game-neutral interpreter reference, for `tools/cosim.sh --ref interp816` |
+| `mods/preloaded/` | The (empty) mod catalog staged beside the executable |
+| `tools/regen.sh` | Regenerates `src/gen/` and `recomp/funcs.h` from your image |
+| `scripts/package_release.sh` | Drives the framework's packager (not part of the documented recipe) |
+| `CMakeLists.txt` | Native build |
 
-`tools/regen.sh` refuses to run against anything else, so a mismatched
-revision fails immediately instead of producing subtly wrong output.
+`snesrecomp` (a link to `../external/snesrecomp`), `src/gen/`, `recomp/funcs.h`,
+`gen.lock` and the build directories are created locally and ignored by git.
 
-## Build
+## `recomp/bank7e.cfg` in this tree
 
-```sh
-git submodule update --init --recursive
-bash tools/regen.sh --rom /path/to/ff3_us_v1.1.sfc
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-```
+In the development tree this file carries 121 `ram_routine` directives. Each
+names a routine the game runs from WRAM, its entry register widths, and a
+snapshot of its bytes captured from a run; the recompiler compiles the routine
+from that snapshot and the runtime only enters the compiled copy while the live
+WRAM bytes still match it. The snapshots are the game's own code, so every
+`ram_routine` line was removed when this tree was assembled. The comment lines
+that record each routine's address, widths, return offset and hit count are
+kept, and so are the exit facts and WRAM dispatch tables that follow them.
 
-The ROM does not have to live in the repository — keeping it on your own
-drive is the better habit, and `SNESRECOMP_ROM` sets the path once for a
-shell. Without either, `tools/regen.sh` finds `ff3_us_v1.1.sfc` at the repo root,
-then the path the setup wizard recorded in `rom.cfg`; `.gitignore` blocks
-both from ever being committed.
+Consequences: a build of this tree compiles none of those routines and runs them
+in the interpreter, which costs speed and compiled coverage, not correctness. This
+has not yet been confirmed by a build and run of this tree (TESTING.md §6).
+`tools/ram_routines_from_capture.py` regenerates the directives from a tier-2
+capture of your own runs (`SNESRECOMP_TIER2_CAPTURE=1`) if you want the coverage
+back locally; do not commit the result.
 
-`tools/regen.sh` verifies the ROM, generates `src/gen/*.c`, and re-syncs
-`recomp/funcs.h`. Re-run it whenever you change anything under `recomp/`.
-
-## Run
-
-```sh
-./build/FinalFantasyIiiSNESRecomp                     # launcher picks the ROM
-./build/FinalFantasyIiiSNESRecomp /path/to/ff3_us_v1.1.sfc # or name it and skip the launcher
-```
-
-With no ROM on the command line the build opens the recomp-ui launcher: a ROM
-picker with a verification badge, plus display / audio / input settings. Your
-choice is cached in `rom.cfg` beside the executable, so the next launch opens
-on it and "Skip launcher on boot" makes it immediate. If the launcher is not
-built in (`--no-recomp-ui`), the host falls back to a native file picker.
-
-Either way the ROM is checked against the digests above before anything boots
-— a dump that could not have produced this build is refused at the door rather
-than mis-executing ten frames in.
-
-## Layout
-
-| Path | What lives there |
-|---|---|
-| `recomp/` | Analysis input: `bank*.cfg`, `symbols.toml`, generated `funcs.h` |
-| `rom_identity.txt` | ROM digests — read by the build, `tools/regen.sh` and CI |
-| `src/` | Host code you own: `main.c`, `game_rtl.c` |
-| `src/gen/` | Generated C. Never committed — regenerate locally |
-| `snesrecomp/` | Framework submodule (owns `lib/recomp-net`, `lib/retcomm-rbengine`) |
-| `tools/` | `regen.sh` — the ROM → C pipeline |
-| `scripts/` | `package_release.sh` — player-facing zip |
-| `framework_pins.txt` | Exact framework commits this project was scaffolded against |
-
-## Porting from here
-
-The scaffold stops where the game-specific work starts. In rough order:
-
-1. **Make it boot.** `src/game_rtl.c` holds the frame driver. It starts on
-   the framework's beam-aligned driver (`snesrecomp/runner/src/beam_frame_driver.h`):
-   one frame per PPU field, interrupts taken where the beam latches them,
-   the field rasterized from the raster journal. A title whose main loop it
-   does not fit replaces those calls with its own driver.
-2. **Name things.** Add entries to `recomp/symbols.toml` as you identify
-   routines, then re-run `tools/regen.sh`. Set `emit = true` to promote one
-   into ahead-of-time analysis; leave it false to keep it interpreted.
-   Regen synchronizes the marked blocks in each bank cfg, creating missing
-   configs. Only proven variants become AOT code. See `recomp/README.md`.
-3. **Resolve dispatch misses.** After every run, deal with unresolved
-   indirect targets before anything else — they are the reason a port
-   diverges, and they are cheap to fix early.
-4. **Never synthesise a result** to get past uncovered code, and never edit
-   `src/gen/` by hand. Fix the config or the framework and regenerate.
-
-## Multiplayer
-
-Single player.
-
-## License
-
-This project's own source is under the license in `LICENSE`. The framework
-carries its own terms — see `snesrecomp/LICENSE` and
-`snesrecomp/THIRD_PARTY_ATTRIBUTION.md`. Neither covers the game data, which
-is not distributed here.
+See [../BUILDING.md](../BUILDING.md).

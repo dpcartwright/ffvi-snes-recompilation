@@ -1,0 +1,3991 @@
+# Boot -> New Game -> ~6 min of A-mash through the opening, then walk north (hold up)
+# interleaved with A presses (dialogue / Fight) for ~14 min; dump every 3,600 frames.
+turbo on
+wait 912
+press start 2
+wait 90
+press a 2
+wait 90
+press a 2
+wait 90
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m01
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m02
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m03
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m04
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m05
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+press a 2
+wait 27
+dump m06
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m07
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m08
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m09
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m10
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m11
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m12
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m13
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m14
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m16
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m17
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m18
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m19
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+press up 40
+press a 2
+wait 15
+dump m20
+quit

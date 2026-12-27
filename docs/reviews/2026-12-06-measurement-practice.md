@@ -144,13 +144,13 @@ bisection can be made runtime-only again.
 ## 7. Waivers enumerated, cited, counted — default exact
 
 **Observed.** 82.5% of `phase38k`'s checkpoints differed only inside the committed mask, i.e. printed "clean"
-while RAM differed; the ranges had no writer citation and were described as dead stack. the mask-absorbed counter MR now prints
+while RAM differed; the ranges had no writer citation and were described as dead stack. A framework change now prints
 per-range `compared`/`absorbed`/earliest-absorbing-checkpoint, and the offline counter reproduces 311 / 325 / 0.
 
 **Practice.** Compare exactly by default; every exclusion carries evidence and a number; a run end prints the
 totals it waived.
 
-**Change.** Finish what the mask-absorbed counter MR started: replace blanket ranges with individually cited bytes (or demonstrated
+**Change.** Finish what that change started: replace blanket ranges with individually cited bytes (or demonstrated
 non-writers), and fail a gate whose absorption exceeds a budget. Keep the ledger printing on green runs.
 
 **Acceptance.** A green gate run states, in its own output, the maximum it could have absorbed and what it did.
@@ -171,7 +171,7 @@ disagrees with their manifest or with `external.pins`.
 
 ## 9. Resource discipline and long-run economics
 
-**Observed.** Oversubscription (a wide corpus run + 2 hosts + 2 paced playthroughs) pushed a co-sim from
+**Observed.** Oversubscription (24-way corpus run + 2 hosts + 2 paced playthroughs) pushed a co-sim from
 ~11 s/checkpoint to ~40 s and turned a 5-hour job into ~2 days; a stale orphan host ran 4¼ hours at ~100% of a
 core while the census reported `hosts=0` (the census has since been fixed and proven with a compiled stand-in);
 another stale host held port 4500 and silently changed a later run's mode (§4).
@@ -187,14 +187,14 @@ gate fits in a coffee break.
 
 ## 10. Delegation contract
 
-**Observed.** ~12 delegated-run "green/absent/clean" claims were wrong or unsound this session, and two of *my own*
-citations to the delegated runs were wrong; delegated runs share the parent's cwd, so relative paths have silently landed in a
+**Observed.** ~12 subagent "green/absent/clean" claims were wrong or unsound this session, and two of *my own*
+citations to the agents were wrong; subagents share the parent's cwd, so relative paths have silently landed in a
 sibling worktree.
 
 **Keep.** Absolute paths everywhere; evidence artifacts over assertions; independent re-verification of every
 claim; "prove the instrument was active"; never kill by pattern — all of these earned their place.
 
-**Add.** The §3 manifest requirement applies to delegated-run reports (attach path + digest); every brief is checked
+**Add.** The §3 manifest requirement applies to subagent reports (attach path + digest); every brief is checked
 against the tree before it is sent (cheaper than the round trip that corrects it); and any claim that would change
 a gate must arrive with a re-derivable artifact, not a summary.
 
@@ -227,7 +227,7 @@ Marked `[INFERENCE]` where they are judgement rather than observation.
    instructions **by cause class**, each class has an owner and a target, and the phase exit criterion becomes
    "no class above zero" rather than "one global percentage below a threshold". A percentage invites shrinking the
    denominator (more LLE fallbacks) as much as fixing the numerator.
-2. **Price the gate in two tiers.** A full-playthrough co-sim is ~6 h of machine time at the measured reference rate;
+2. **Price the gate in two tiers.** A full-playthrough co-sim is ~6 h of box time at the measured reference rate;
    that cannot be the per-commit gate. `[INFERENCE]` Make the per-commit gate a *windowed* run (a stated frame
    window, the same window as the last known-good run) whose verdict is regression-relative, and keep the full
    playthrough as a scheduled job whose output is the cause-budget table. Both write §3 manifests, so a windowed
@@ -235,8 +235,8 @@ Marked `[INFERENCE]` where they are judgement rather than observation.
 3. **Make the reference cheap before making the comparison clever.** The reference side dominates cost
    (measured 21.4 f/s paced, 40.9 f/s turbo, versus 161 f/s for the interpreter reference that diverges and is
    therefore unusable). `[INFERENCE]` Snapshot-resume segmentation is the only lever that changes the order of
-   magnitude here: with a load-state entry per segment, N pairs run across the available cores and a full playthrough
-   becomes minutes. Until that exists, every "let us just re-run the playthrough" decision costs a session, and that
+   magnitude here: with a load-state entry per segment, N pairs run across the 24 cores and a full playthrough
+   becomes minutes. Until that exists, every "let us just re-run the playthrough" decision costs a night, and that
    cost is what makes people accept weak evidence instead.
 4. **Every masked byte should have an owner.** The divergence family (`$0630`, `$15xx`, `$000A`, `$F230`) is
    currently "waived", which is an absence of information, not a decision. The writer table (once the instrument
@@ -254,7 +254,7 @@ Marked `[INFERENCE]` where they are judgement rather than observation.
 | 4 | `--cosim` flag does not exist; drivers never ran | Running the binary | A run's provenance misattributed |
 | 5 | Run free-ran because a stale host held port 4500 | Reading the run log's own first lines | Paced, uncoordinated "socket" run |
 | 6 | Census blind to a host holding a superseded binary | Cross-checking `memwatch.log` against the census | 4¼ h of a core invisible |
-| 7 | Stray-kill parsed `ppid=` as a host process id | Kernel refused to signal the shell's ancestor | One step from killing the session |
+| 7 | Stray-kill parsed `ppid=` as a host pid | Kernel refused to signal the shell's ancestor | One step from killing the session |
 | 8 | cp-3368 dump pair unreproducible | Faithful re-runs at two strides | A "named cause" withdrawn |
 | 9 | Mask absorbed 82.5% of "clean" verdicts | Offline diff of already-captured pairs | Now counted, was unbounded |
 | 10 | `run_variant.sh` tested a file with `-d` | Reading it while chasing a slow rebuild | Every variant paid a full rebuild |

@@ -33,8 +33,8 @@ set(SNESRECOMP_ROOT "${CMAKE_SOURCE_DIR}/snesrecomp" CACHE PATH
     "Path to the snesrecomp checkout used by this game")
 if(NOT EXISTS "${SNESRECOMP_ROOT}/runner/runner.cmake")
     message(FATAL_ERROR
-        "snesrecomp submodule missing at ${SNESRECOMP_ROOT}.\n"
-        "Run: git submodule update --init --recursive")
+        "snesrecomp is missing at ${SNESRECOMP_ROOT}.\n"
+        "Run tools/fetch-sources.sh --oracle-skip from the repository root.")
 endif()
 # Mod packages are part of every project, not an option. The launcher's Mods
 # page, the .snesmod loader, the trusted-plugin registry and netplay's mod-set
@@ -55,6 +55,7 @@ add_executable(FinalFantasyIiiSNESRecomp
     src/host_contract.c
     src/game_rtl.c
     src/ff-edition.c
+    headless/ff_boot.c
     src/customization.c
     src/gen_stubs.c
 )
@@ -182,7 +183,7 @@ if(FF3_HEADLESS)
     target_compile_definitions(ff3_headless PRIVATE SNES_GAME_TITLE="Final Fantasy III")
     snesrecomp_target_sdl(ff3_headless)   # headers/types only; the driver never initialises SDL
     # Bit-identical across compilers: clang (Emscripten) would otherwise contract a*b+c into an FMA
-    # where gcc does not (found in a sibling project's rasterizer).
+    # where gcc does not (found by a browser build of the same rasterizer).
     target_compile_options(ff3_headless PRIVATE -ffp-contract=off)
     if(EMSCRIPTEN)
         target_link_options(ff3_headless PRIVATE -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1

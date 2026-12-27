@@ -1,14 +1,14 @@
 # 0029 — Capture-derived build inputs may be committed so a clean build reproduces compiled coverage
 
-**Status:** accepted · Date: 2026-12-05 · Supersedes: — · Amends: the contribution-rulebook rule "No ROM, patch,
+**Status:** accepted · Date: 2026-12-05 · Supersedes: — · Amends: the `AGENTS.md` rule "No ROM, patch,
 extracted asset, save file or generated game C in the repo" · Deciders: owner
-(this repo has no ratified constitution yet — the contribution rulebook names `.specify/memory/constitution.md` as
-pending, so the normative document being narrowed here is the contribution rulebook itself)
+(this repo has no ratified constitution yet — `AGENTS.md` names `.specify/memory/constitution.md` as
+pending, so the normative document being narrowed here is `AGENTS.md` itself)
 
 The owner was asked which of three schemes gave the best build and development capability and answered:
 
 > "Choose the option that gives us the best performance and capability for building and developing.
-> If we end up with some ROM data in the repo we can later clean it out"
+> If we end up with some ROM data in the (private) gitlab repo we can later clean it out"
 
 This record is that decision, narrowed to what it actually requires.
 
@@ -37,7 +37,7 @@ compiles**, i.e. ROM-derived bytes. That is what this ADR authorises, and what i
 |---|---|---|---|
 | **A. Keep generating from captures only** | Nothing ROM-derived in the repo. | Clean clones and CI build the slow binary; the win is invisible to anyone without this machine and its captures. Captures need the ROM *and* a 55-save corpus run. | Low. |
 | **B. Commit the whole capture manifests** | Fully reproducible, self-documenting. | ~55 MB of ROM-derived dumps per build, against `check-no-rom.sh`'s intent; 99% of it is not needed to rebuild. | High — history rewrite. |
-| **C. Commit the derived directives, add-only, with a drift check** *(chosen)* | A clean build reproduces the gated coverage with no capture; text-only; small (14 lines + 32 short blobs); the generators still work, so discoveries keep accumulating. | The repo now contains ROM-derived code bytes in its history. Mitigated by the non-commercial licence (Principle IV), by the size being trivial, and by `tools/directives-check.sh` making drift visible instead of silent. | Medium — revert the files; history rewrite only if the repo is ever published. |
+| **C. Commit the derived directives, add-only, with a drift check** *(chosen)* | A clean build reproduces the gated coverage with no capture; text-only; small (14 lines + 32 short blobs); the generators still work, so discoveries keep accumulating. | The repo now contains ROM-derived code bytes in its history. Mitigated by the repo being private and non-commercial (Principle IV), by the size being trivial, and by `tools/directives-check.sh` making drift visible instead of silent. | Medium — revert the files; history rewrite only if the repo is ever published. |
 
 ## Decision
 
@@ -86,7 +86,7 @@ provided they stay build *inputs* and never become a cartridge.**
   capture-derived extent-bounded body — so content equality IS the invariant, and
   `directives-check.sh` now enforces it (lost or differing bodies are fatal; new bodies are
   legal add-only drift).
-- **Handling:** the repo is non-commercial. If it is ever published or the posture
+- **Handling:** the repo stays private and non-commercial. If it is ever published or the posture
   changes, these blocks are removed first (they are revertible; the history rewrite is the only cost).
 
 Satisfies Principle III (a build is identified by its inputs — those inputs must be in the repo to be
@@ -100,7 +100,7 @@ were measured against; the tools remain the path for further discoveries; commit
 human-readable (one comment line per entry naming what the capture saw).
 
 **Costly / hard.** ROM-derived code bytes are now in git history. They are bounded (32 routines, ~11 KB
-total) and the repository carries these blobs, but "delete later" is not free: removing them is a rewrite, not
+total) and the repository is private, but "delete later" is not free: removing them is a rewrite, not
 an `rm`. The committed set can also go stale in the other direction — a routine whose live WRAM bytes
 change no longer matches its guard and falls back to the interpreter, which costs coverage, never
 correctness.

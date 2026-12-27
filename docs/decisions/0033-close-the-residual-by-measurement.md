@@ -1,7 +1,7 @@
 # 0033 — Close the interpreted residual by measurement: entry-first roots, authorised dispatches, capture-derived entry widths
 
-Status: **accepted** (2026-12-08; owner veto window per `docs/plan/phases.md` "gates are
-self-accepted: the runner runs the gate and reports, the owner can veto") · Deciders: owner (ADR 0002)
+Status: **accepted** (agent, 2026-12-08; owner veto window per `docs/plan/phases.md` "gates are
+self-accepted: the agent runs the gate and reports, the owner can veto") · Deciders: owner (ADR 0002)
 Relates to: `docs/research/55-closing-the-interpreted-residual.md` (the strategy and its numbers),
 `docs/research/54-external-prior-art-and-corrections.md` (the correction to our own record),
 `docs/status/2026-12-08-interpreted-residual-census-and-fixes.md` (the checkpoint),
@@ -55,7 +55,7 @@ Two errors of method were made and corrected inside the same session, and both a
    per-byte write-watch (mstan/nesrecomp, reporting 100.0 % of ROM CPU cycles recompiled). The
    correct standard for "irreducible" is a measurement, and we have one only for the poll.
 6. **Gate every change on both axes plus bit-exactness**, and accept a change only when the 885 k
-   K=8 ladder keeps `of = 40,302,065,620`; the corpus at a high parallelism setting does not regress; and the co-sim
+   K=8 ladder keeps `of = 40,302,065,620`; the corpus at `JOBS=55` does not regress; and the co-sim
    against the all-LLE reference agrees.
 
 ## Consequences
@@ -65,5 +65,6 @@ Two errors of method were made and corrected inside the same session, and both a
 - `port/gen.lock` must be refreshed (`tools/gen-lock.sh`) in the same commit as any program change,
   and, better, as part of the regen rather than after it.
 - The census/classification scripts and their reports become the process's evidence base, kept on
-  the git-ignored scratch tree, never committed (ROM-derived).
-- No role change: this is measurement and model-derived listings; no ROM bytes reach a cloud model, and the outbound-action guard continues to apply to anything it touches.
+  the workstation under the git-ignored scratch tree, never committed (ROM-derived).
+- No role change: this is measurement and model-derived listings; no ROM bytes reach a cloud model
+  lane.

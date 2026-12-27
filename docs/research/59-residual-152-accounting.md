@@ -1,6 +1,6 @@
 # Residual 152-cycle accounting (885k playthrough, fork 563e870b)
 
-Measured 2026-12-12 on the two arm64 hosts. Reproduced 43 insns / 152 cycles / of=40,302,065,620,
+Measured 2026-12-12 by an agent on two arm64 measurement machines. Reproduced 43 insns / 152 cycles / of=40,302,065,620,
 per-segment 26/6/0/48/21/0/15/36, instrument self-validating (dropped_cost_samples=0) via
 SNESRECOMP_TIER2_CAPTURE=1 keyed on (pc24,m,x,e), summed over the 8 segments.
 

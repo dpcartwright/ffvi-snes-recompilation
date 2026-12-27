@@ -1,26 +1,17 @@
 #!/usr/bin/env bash
 # Fetch every pinned external input into external/ (git-ignored, disposable):
-#   external/snesrecomp  — our framework fork at the external.pins tag
+#   external/snesrecomp  — the framework at the external.pins commit
 #   external/ff6         — everything8215/ff6 disassembly (reference only; GPL-3, never vendored)
-#   external/ff6-labels-gpl — GPL-3 routine name map consumed by local_names.py (never vendored).
-#                            OPT-IN ONLY (--with-labels): the repository is private today, so a
-#                            third-party clone cannot fetch it, and the build does not need it —
-#                            port/tools/regen.sh consumes the committed port/recomp/names.toml, and
-#                            tools/check-no-rom.sh forbids GPL-derived names in git. Pass a .dbg to
-#                            `local_names.py apply` yourself if you have one from another source.
 #   external/cc65        — cc65 toolchain source, built to external/cc65/bin (ca65/ld65)
 # The ROM is never fetched: it lives in vanilla/ (git-ignored).
 #
-#   tools/fetch-sources.sh --with-labels   # also fetch external/ff6-labels-gpl (fails if private)
 #   tools/fetch-sources.sh --oracle-skip   # stop after the port's own inputs: snesrecomp,
-#                            disassembly, labels (opt-in), cc65 — skip snes9x/snesref/sdl2.
+#                            disassembly, cc65 — skip snes9x/snesref/sdl2.
 set -euo pipefail
 
-WITH_LABELS=0
 ORACLE=1
 while [ $# -gt 0 ]; do
   case "$1" in
-    --with-labels) WITH_LABELS=1 ;;
     --oracle-skip|--no-oracle) ORACLE=0 ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed -n '1,/^#$/p' | sed 's/^# \?//'; exit 0 ;;
     *) echo "fetch-sources.sh: unknown flag: $1 (try --help)" >&2; exit 2 ;;
@@ -79,19 +70,6 @@ done
 FF6="$(pin ff6_disassembly)"
 fetch ff6 "${FF6%%#*}" "${FF6##*#}"
 
-if [ "$WITH_LABELS" -eq 1 ]; then
-  # Opt-in and non-fatal: ff6-labels-gpl is a PRIVATE repository today, so a
-  # third-party clone cannot reach it. The build never needs it: regen.sh:90 consumes
-  # the committed recomp/names.toml, and check-no-rom.sh:41-52 forbids GPL-derived
-  # names in git. If you have a .dbg from another source, pass it to
-  # `tools/local_names.py apply` directly.
-  LBL="$(pin ff6_labels_gpl)"
-  if ! fetch ff6-labels-gpl "${LBL%%#*}" "${LBL##*#}"; then
-    echo "WARN: could not fetch ff6-labels-gpl (private repo?) — skipping; the build does not need it" >&2
-  fi
-else
-  printf '%-11s %s\n' "labels" "skipped (opt-in: --with-labels); build does not need it"
-fi
 
 CC65="$(pin cc65)"
 fetch cc65 "${CC65%%#*}" "${CC65##*#}"

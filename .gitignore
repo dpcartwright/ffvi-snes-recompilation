@@ -1,4 +1,7 @@
-# ROM images, patches applied to them, and anything derived from them never enter git.
+# Cartridge images and everything derived from them: never commit (FRAMEWORK.md §1)
+vanilla/
+rom/*
+!rom/README.md
 *.sfc
 *.smc
 *.swc
@@ -9,72 +12,49 @@
 *.bps
 *.ups
 *.srm
+*.sav
+*.state
+*.smv
+*.bk2
 rom.cfg
-vanilla/*
-!vanilla/README.md
-
-# Extracted assets / generated game code (built locally from the owner's ROM)
-assets/
-src/gen/
-authority/
-# Recompiler staging dirs: the generator renames its output into place from a
-# sibling named like this, so a regen that is killed leaves one behind. Scratch,
-# never content — a clean `git status` should not depend on a regen finishing.
-**/..gen.snesrecomp-staging-*/
-
-# Fetched upstream sources (pinned in external.pins) and build output
+# Fetched framework and inputs (tools/fetch-sources.sh), generated game C and its lock
 external/
+port/snesrecomp
+port/src/gen*/
+port/recomp/funcs.h
+port/gen.lock
+authority/
+**/..gen.snesrecomp-staging-*/
+# Build output, scratch, dumps and play data
 build/
 build-*/
-dist/
-.wasm-build/
+port/build*/
+.work/
+.venv*/
+sessions/
+saves/
+captures/
 __pycache__/
 *.o
 *.a
 *.so
-
-# local runtime state
-.env
-.env.*
 *.log
-saves/
-captures/
-.frames/
-.DS_Store
-.idea/
-.vscode/
-
-# parallel git worktrees (docs/research/03)
-.worktrees/
-
-# local python env (tools/fetch-sources.sh)
-.venv/
-.venv312/
-
-# co-sim mask-check dumps written to the cwd by snes_cosim.py
-cosim_maskchk_*.bin
-
-# Emulator / host dump output written to the cwd (ROM-derived: frames, VRAM/WRAM/CGRAM/OAM/SRAM,
-# audio, traces). Must never be committed; tools/check-no-rom.sh also fails on these.
+# Emulator and host dumps written to the working directory (ROM-derived)
 /*.bgrx
 /*.bmp
 /*.wav
 /*.jsonl
 /*.bin
 /*.tsv
-/*.info.json
-/*.regs.json
-snesref_*.wav
-snesref_*.jsonl
-*.fb.bgrx
 *.vram.bin
 *.wram.bin
 *.cgram.bin
 *.oam.bin
 *.sram.bin
-*.ppuw.tsv
-*.apu.tsv
-*.dma.tsv
-
-# Written by the co-sim host at exit (atexit handler), one per run in the cwd.
+cosim_maskchk_*.bin
+snesref_*
 /last_run_report.json
+# Launcher state written beside the executable
+port/keybinds.ini
+port/config.ini
+port/input.ini

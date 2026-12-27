@@ -51,21 +51,6 @@ python3 -I tools/local_names.py apply "$RECDIR"/symbols.toml external/ff6/build/
 python3 external/snesrecomp/tools/ingest_disassembly_authority.py --rom "$ROM" --authority "$DISP" \
   --cfg-dir "$RECDIR" --out-dir "$AUTHDIR" >/dev/null
 [ "${EXIT_WIDTHS:-1}" = 1 ] && python3 -I tools/infer_exit_widths.py "$AUTH" "$AUTHDIR"
-# local-lane exit-width survey (cross-checked against caller continuations); opt out with LANE_EXITS=0
-if [ "${LANE_EXITS:-1}" = 1 ] && [ -s build/fleet/exit.all.results.jsonl ]; then
-  python3 -I tools/fleet/exit_pass.py check build/fleet/exit.prompts.jsonl build/fleet/exit.all.results.jsonl "$AUTHDIR" "$AUTH"
-fi
-# per-variant exit widths (no caller cross-check): default on since 2026-12-02 (frame + replay gates
-# passed); opt out with LANE_VARIANT_EXITS=0. Every exitvar*.prompts.jsonl / exitvar*.results.jsonl
-# pair is applied, so a later batch is added alongside the gated ones instead of rewriting them.
-if [ "${LANE_VARIANT_EXITS:-1}" = 1 ]; then
-  for _res in build/fleet/exitvar*.results.jsonl; do
-    [ -s "$_res" ] || continue
-    _pro="${_res%.results.jsonl}.prompts.jsonl"
-    [ -s "$_pro" ] || continue
-    python3 -I tools/fleet/exit_variant_pass.py check "$_pro" "$_res" "$AUTHDIR" "$AUTH"
-  done
-fi
 # exit widths proven from the callee's own code, for callees still without a fact; opt out with PROVE_EXITS=0
 [ "${PROVE_EXITS:-1}" = 1 ] && python3 -I tools/prove_exit_widths.py "$DISP" "$AUTHDIR"
 # dispatch tables the replay corpus observed and the analyzer could not resolve: one

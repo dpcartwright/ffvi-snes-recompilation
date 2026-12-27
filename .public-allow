@@ -1,0 +1,18 @@
+# tools/check-public.py allowlist for this repository (format: see the tool's --help).
+# rom/README.md and port/mods/preloaded/packages/.gitkeep are exempt by name.
+#
+# host-port: in these files every hit is a source citation written file:line
+# (a .c, .rs, .asm, .sh or .md file and a line number), not a host and port.
+# Each line was read before it was listed here.
+leak docs/decisions/0029-capture-derived-build-inputs.md host-port
+leak docs/reviews/2026-12-06-measurement-practice.md host-port
+leak port/recomp/bankc1.cfg host-port
+leak port/recomp/symbols.toml host-port
+leak tools/cosim.sh host-port
+leak tools/directives-check.sh host-port
+leak tools/dump-diff.py host-port
+leak tools/gen-lock.sh host-port
+leak tools/rom-gap-ledger.py host-port
+leak tools/why_lle.py host-port
+leak tools/width_class.py host-port
+leak tools/rom-shape-scan.py host-port
