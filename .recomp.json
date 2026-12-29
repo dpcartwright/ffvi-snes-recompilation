@@ -1,0 +1,23 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Final Fantasy VI",
+  "wikidata": "Q535940",
+  "system": "SNES",
+  "type": "recomp",
+  "toolchain": "Snesrecomp",
+  "original": {
+    "region": "USA",
+    "revision": "Rev 1",
+    "sha1": "057ada1c641e3e0b3ca34e6e4f4eb1b05a87143a",
+    "crc32": "c0fa0464",
+    "size": 3145728
+  },
+  "project": "ffvi-snes-recompilation",
+  "status": "released",
+  "maintainers": [
+    {
+      "name": "dpcartwright",
+      "link": "https://github.com/dpcartwright"
+    }
+  ]
+}
